@@ -16,6 +16,7 @@ vi.mock("../../../src/repositories/betRepository.js", () => ({
   deleteBets: vi.fn(),
   deleteSession: vi.fn(),
   findBets: vi.fn(),
+  findStandings: vi.fn(),
 }));
 
 export default betRepository;

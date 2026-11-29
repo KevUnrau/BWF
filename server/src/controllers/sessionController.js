@@ -54,10 +54,14 @@ export const getBets = async (req, res, next) => {
   }
 };
 
-export const getStandings = async (req, res) => {
+export const getStandings = async (req, res, next) => {
   const bettingSessionId = Number(req.params.id);
-  const standings = await betRepository.findStandings(bettingSessionId);
-  res.send(standings);
+  try {
+    const standings = await betRepository.findStandings(bettingSessionId);
+    res.send(standings);
+  } catch (error) {
+    next(error);
+  }
 };
 
 export const postSession = async (req, res, next) => {

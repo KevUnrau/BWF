@@ -220,3 +220,20 @@ export const mockFindBetsWithMatches = [
     },
   },
 ];
+
+export const mockFindStandings = [
+  {
+    points: 13,
+    users: {
+      username: "user_1",
+    },
+    updated_at: new Date("2026-11-09T18:00:00.000Z"),
+  },
+  {
+    points: 20,
+    users: {
+      username: "user_2",
+    },
+    updated_at: new Date("2026-11-09T18:00:00.000Z"),
+  },
+];

@@ -6,9 +6,11 @@ import { mockCloseMatchdayBody } from "../../fixtures/requests/matchday.js";
 import {
   mockPostGroupBody,
   mockDeleteMemberQuery,
-  mockCreateSessionBody,
-  mockRemoveSessionQuery,
 } from "../../fixtures/requests/group.js";
+import {
+  mockPostSessionBody,
+  mockDeleteSessionQuery,
+} from "../../fixtures/requests/session.js";
 import { mockInvitationBody } from "../../fixtures/requests/invitation.js";
 import { ValidationError } from "../../../src/errors/AppError";
 import * as validate from "../../../src/middleware/validate.js";
@@ -262,7 +264,7 @@ describe("removeUserValidation", () => {
 
 describe("sessionValidation", () => {
   beforeEach(() => {
-    req.body = { ...mockCreateSessionBody };
+    req.body = { ...mockPostSessionBody };
   });
 
   it("calls the error handler with a validation error because the session name is too short.", async () => {
@@ -286,7 +288,7 @@ describe("sessionValidation", () => {
 
 describe("removeSessionValidation", () => {
   beforeEach(() => {
-    req.query = { ...mockRemoveSessionQuery };
+    req.query = { ...mockDeleteSessionQuery };
   });
 
   it("calls the error handler with a validation error because the session name is too short.", async () => {
