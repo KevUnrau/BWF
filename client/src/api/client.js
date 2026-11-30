@@ -3,6 +3,13 @@ import { useCallback } from "react";
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
+async function setData(response) {
+  if (response.status === 204) {
+    return null;
+  }
+  return await response.json();
+}
+
 export const useApi = () => {
   const { token, login } = useAuth();
   const apiFetch = useCallback(
@@ -14,7 +21,7 @@ export const useApi = () => {
       };
       let opt = { ...options, headers: headers };
       let response = await fetch(`${API_BASE_URL}${endpoint}`, opt);
-      let data = response.status !== 204 ? await response.json() : null;
+      let data = setData(response);
       if (!response.ok) {
         const error = new Error(data.message);
         error.status = response.status;
@@ -32,7 +39,7 @@ export const useApi = () => {
             };
             opt = { ...opt, headers: headers };
             response = await fetch(`${API_BASE_URL}${endpoint}`, opt);
-            data = await response.json();
+            data = setData(response);
             if (!response.ok) {
               const error = new Error(data.message);
               error.status = response.status;
