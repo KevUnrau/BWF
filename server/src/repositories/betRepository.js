@@ -58,7 +58,7 @@ export function findStandings(bettingSessionId, db = prisma) {
 export function upsertBets(body, db = prisma) {
   return db.$transaction(
     body.bets.map((bet) => {
-      return prisma.bets.upsert({
+      return db.bets.upsert({
         where: {
           match_id_user_id_betting_session_id: {
             betting_session_id: body.session,
