@@ -11,7 +11,7 @@ function MatchdaySelection({
   if (error) {
     return <p className="error">Failed to fetch matchdays.</p>;
   }
-  if (!matchdays || matchdays.lenngth === 0) {
+  if (!matchdays || matchdays.length === 0) {
     return <p>No matchdays found.</p>;
   }
 
