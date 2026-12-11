@@ -1,13 +1,15 @@
+import Club from "./Club";
+
 function MatchInput({ match, changeHandler, result }) {
   return (
     <div className="grid grid-cols-[1fr_60px_20px_60px_1fr] items-center gap-0.5 mb-1">
       <label htmlFor={`home-${match.id}`} className="text-right">
-        {match.clubs_matches_home_idToclubs.name}
-        <img
-          className="club-icon"
-          src={match.clubs_matches_home_idToclubs.logo_filename}
-          alt={match.clubs_matches_home_idToclubs.name}
-        ></img>
+        <Club
+          name={match.clubs_matches_home_idToclubs.name}
+          shortName={match.clubs_matches_home_idToclubs.short_name}
+          iconSrc={match.clubs_matches_home_idToclubs.logo_filename}
+          iconPosition={"right"}
+        ></Club>
       </label>
       <input
         type="number"
@@ -41,12 +43,12 @@ function MatchInput({ match, changeHandler, result }) {
         placeholder="/"
       ></input>
       <label htmlFor={`away-${match.id}`} className="text-left">
-        <img
-          className="club-icon"
-          src={match.clubs_matches_away_idToclubs.logo_filename}
-          alt={match.clubs_matches_away_idToclubs.name}
-        ></img>
-        {match.clubs_matches_away_idToclubs.name}
+        <Club
+          name={match.clubs_matches_away_idToclubs.name}
+          shortName={match.clubs_matches_away_idToclubs.short_name}
+          iconSrc={match.clubs_matches_away_idToclubs.logo_filename}
+          iconPosition={"left"}
+        ></Club>
       </label>
     </div>
   );

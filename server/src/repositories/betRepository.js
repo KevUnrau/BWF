@@ -24,10 +24,10 @@ export function findBets({
         matches: {
           select: {
             clubs_matches_home_idToclubs: {
-              select: { name: true, logo_filename: true },
+              select: { name: true, short_name: true, logo_filename: true },
             },
             clubs_matches_away_idToclubs: {
-              select: { name: true, logo_filename: true },
+              select: { name: true, short_name: true, logo_filename: true },
             },
             home_goals: true,
             away_goals: true,

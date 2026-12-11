@@ -1,0 +1,1 @@
+ALTER TABLE "sports"."clubs" ADD COLUMN "short_name" TEXT;

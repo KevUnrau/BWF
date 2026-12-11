@@ -166,6 +166,7 @@ model clubs {
   name                           String
   country_id                     String?            @db.Char(2)
   logo_filename                  String?
+  short_name                     String?
   countries                      countries?         @relation(fields: [country_id], references: [code], map: "fk_clubs_country_id")
   matches_matches_away_idToclubs matches[]          @relation("matches_away_idToclubs")
   matches_matches_home_idToclubs matches[]          @relation("matches_home_idToclubs")

@@ -21,23 +21,23 @@ html {
 }
 
 select {
-  @apply bg-brand m-1 p-2 rounded-md hover:bg-brand-hover;
+  @apply bg-brand m-1 p-2 rounded-md hover:bg-brand-hover active:bg-brand-hover;
 }
 
 .primary-navbar-link {
-  @apply hover:bg-navbar-hover rounded-md transition-colors px-4 py-2 font-bold;
+  @apply hover:bg-navbar-hover active:bg-navbar-hover rounded-md transition-colors px-4 py-2 font-bold;
 }
 
 .secondary-navbar-link {
-  @apply hover:bg-surface-hover rounded-md transition-colors px-4 py-2 font-bold;
+  @apply hover:bg-surface-hover active:bg-surface-hover rounded-md transition-colors px-4 py-2 font-bold;
 }
 
 .surface-link {
-  @apply hover:bg-surface-hover rounded-md transition-colors p-2;
+  @apply hover:bg-surface-hover active:bg-surface-hover rounded-md transition-colors p-2;
 }
 
 h2 {
-  @apply text-2xl font-bold mt-2;
+  @apply text-2xl font-bold my-2;
 }
 
 h3 {
@@ -49,7 +49,7 @@ h3 {
 }
 
 input {
-  @apply bg-surface hover:bg-surface-hover border border-brand rounded-md p-2 mx-1 placeholder:text-text-secondary [appearance:textfield];
+  @apply bg-surface hover:bg-surface-hover active:bg-surface-hover border border-brand rounded-md p-2 mx-1 placeholder:text-text-secondary [appearance:textfield];
 }
 
 .card {

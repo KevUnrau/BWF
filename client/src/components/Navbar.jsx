@@ -84,7 +84,7 @@ function Navbar() {
                 }}
               >
                 <Link
-                  className="primary-navbar-link flex"
+                  className="primary-navbar-link inline-block"
                   to={"/notifications"}
                 >
                   {unreadInvitations > 0 ? <MailDot></MailDot> : <Mail></Mail>}

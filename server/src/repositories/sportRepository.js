@@ -45,12 +45,14 @@ export function findMatches({ competitionId, seasonId, round, db = prisma }) {
       clubs_matches_home_idToclubs: {
         select: {
           name: true,
+          short_name: true,
           logo_filename: true,
         },
       },
       clubs_matches_away_idToclubs: {
         select: {
           name: true,
+          short_name: true,
           logo_filename: true,
         },
       },

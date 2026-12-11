@@ -7,10 +7,12 @@ function Button({
   onClick,
 }) {
   const variants = {
-    primary: "px-4 py-2 mr-1 bg-brand hover:bg-brand-hover",
-    danger: "px-4 py-2 mr-1 bg-red-600 hover:bg-red-700",
-    navbar: "px-4 py-2 mr-1 bg-navbar hover:bg-navbar-hover font-bold",
-    icon: "p-2 bg-surface hover:bg-surface-hover",
+    primary:
+      "px-4 py-2 mr-1 bg-brand hover:bg-brand-hover active:bg-brand-hover",
+    danger: "px-4 py-2 mr-1 bg-red-600 hover:bg-red-700 active:bg-red-700",
+    navbar:
+      "px-4 py-2 mr-1 bg-navbar hover:bg-navbar-hover active:bg-navbar-hover font-bold",
+    icon: "p-2 bg-surface hover:bg-surface-hover active:bg-surface-hover",
   };
 
   const disabledStyles = "cursor-not-allowed bg-gray-600 text-gray-400";
