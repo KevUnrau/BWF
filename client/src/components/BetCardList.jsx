@@ -1,5 +1,6 @@
 import BetCard from "./BetCard";
 import { useFetchData } from "../hooks/useFetchData.js";
+import LoadingState from "./LoadingState.jsx";
 
 function BetCardList({ matchday, bettingSessionId, groupId }) {
   const {
@@ -21,7 +22,7 @@ function BetCardList({ matchday, bettingSessionId, groupId }) {
   }
 
   if (loading) {
-    return <p>loading...</p>;
+    return <LoadingState />;
   }
 
   if (error) {

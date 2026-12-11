@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import { useFetchData } from "../hooks/useFetchData";
+import LoadingState from "./LoadingState";
 
 function SessionSelection({ selectedGroup, selectedSession }) {
   const navigate = useNavigate();
@@ -14,7 +15,7 @@ function SessionSelection({ selectedGroup, selectedSession }) {
   }
 
   if (loading) {
-    return <p>loading...</p>;
+    return <LoadingState />;
   }
 
   if (error) {
@@ -41,7 +42,7 @@ function SessionSelection({ selectedGroup, selectedSession }) {
         onChange={(event) => {
           const sessionId = event.target.value;
           if (sessionId) {
-            navigate(`/group/${selectedGroup}/session/${sessionId}`);
+            navigate(`/group/${selectedGroup}/session/${sessionId}/standings`);
           } else {
             navigate(`/group/${selectedGroup}`);
           }

@@ -1,6 +1,7 @@
 import MatchInput from "./MatchInput";
 import Button from "./Button";
 import { useState, useEffect, Fragment } from "react";
+import LoadingState from "./LoadingState";
 
 function formatKickoff(timestamp) {
   const date = new Date(timestamp);
@@ -63,7 +64,7 @@ function MatchdayForm({
   }
 
   if (loading) {
-    return <p>loading...</p>;
+    return <LoadingState />;
   }
 
   if (error) {

@@ -1,4 +1,5 @@
 import { useFetchData } from "../hooks/useFetchData";
+import LoadingState from "./LoadingState";
 
 function SeasonSelection({
   selectedCompetition,
@@ -18,7 +19,7 @@ function SeasonSelection({
   }
 
   if (loading) {
-    return <p>loading...</p>;
+    return <LoadingState />;
   }
 
   if (error) {

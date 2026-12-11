@@ -9,6 +9,7 @@ import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router";
 import { useFetchData } from "../hooks/useFetchData";
 import { useToast } from "../context/ToastContext";
+import LoadingState from "../components/LoadingState";
 
 function GroupSettings() {
   const { groupId } = useParams();
@@ -45,7 +46,7 @@ function GroupSettings() {
   }
 
   if (loading) {
-    return <p>loading...</p>;
+    return <LoadingState />;
   }
 
   if (error) {

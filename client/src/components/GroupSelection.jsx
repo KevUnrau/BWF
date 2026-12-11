@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import { useFetchData } from "../hooks/useFetchData";
+import LoadingState from "./LoadingState";
 
 function GroupSelection({ selectedGroup }) {
   const { user } = useAuth();
@@ -18,7 +19,7 @@ function GroupSelection({ selectedGroup }) {
   }
 
   if (loading) {
-    return <p>loading...</p>;
+    return <LoadingState />;
   }
 
   if (error) {

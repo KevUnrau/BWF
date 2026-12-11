@@ -1,3 +1,5 @@
+import LoadingState from "./LoadingState";
+
 function MatchdaySelection({
   matchdays,
   loading,
@@ -6,7 +8,7 @@ function MatchdaySelection({
   selectedMatchday,
 }) {
   if (loading) {
-    return <p>loading...</p>;
+    return <LoadingState />;
   }
   if (error) {
     return <p className="error">Failed to fetch matchdays.</p>;

@@ -3,6 +3,7 @@ import { useFetchData } from "../hooks/useFetchData.js";
 import { useApi } from "../api/client.js";
 import { useToast } from "../context/ToastContext.jsx";
 import Invitation from "../components/Invitation.jsx";
+import LoadingState from "../components/LoadingState.jsx";
 
 function Notification() {
   const { user } = useAuth();
@@ -34,7 +35,7 @@ function Notification() {
   }
 
   if (loading) {
-    return <p>loading...</p>;
+    return <LoadingState />;
   }
 
   if (error) {

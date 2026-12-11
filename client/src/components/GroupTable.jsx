@@ -1,5 +1,6 @@
 import GroupTableRow from "./GroupTableRow";
 import { useFetchData } from "../hooks/useFetchData";
+import LoadingState from "./LoadingState";
 
 function GroupTable({ sessionId, groupId }) {
   const {
@@ -17,7 +18,7 @@ function GroupTable({ sessionId, groupId }) {
   }
 
   if (loading) {
-    return <p>loading...</p>;
+    return <LoadingState />;
   }
 
   if (error) {

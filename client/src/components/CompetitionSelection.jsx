@@ -1,10 +1,11 @@
 import { useFetchData } from "../hooks/useFetchData";
+import LoadingState from "./LoadingState";
 
 function CompetitionSelection({ changeHandler, selectedCompetition }) {
   const { data: competitions, error, loading } = useFetchData("/competitions");
 
   if (loading) {
-    return <p>loading...</p>;
+    return <LoadingState />;
   }
 
   if (error) {
