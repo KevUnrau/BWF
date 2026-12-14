@@ -46,34 +46,64 @@ function Navbar() {
         <ul
           className={`${
             isOpen ? "flex" : "hidden"
-          } flex-col gap-4 py-3 md:h-10 md:flex md:flex-row md:items-center md:gap-6 md:py-0`}
+          } flex-col gap-2 py-3 md:h-10 md:flex md:flex-row md:items-center md:gap-6 md:py-0`}
         >
           {user ? (
             <>
               <li>
-                <Link className="primary-navbar-link" to={"/"}>
+                <Link
+                  className="primary-navbar-link"
+                  to={"/"}
+                  onClick={() => {
+                    setIsOpen(false);
+                  }}
+                >
                   Home
                 </Link>
               </li>
               <li>
-                <Link className="primary-navbar-link" to={"/profile"}>
+                <Link
+                  className="primary-navbar-link"
+                  to={"/profile"}
+                  onClick={() => {
+                    setIsOpen(false);
+                  }}
+                >
                   Profile
                 </Link>
               </li>
               <li>
-                <Link className="primary-navbar-link" to={"/group"}>
+                <Link
+                  className="primary-navbar-link"
+                  to={"/group"}
+                  onClick={() => {
+                    setIsOpen(false);
+                  }}
+                >
                   Groups
                 </Link>
               </li>
               {user.role_id === 1 && (
                 <li>
-                  <Link className="primary-navbar-link" to={"/admin"}>
+                  <Link
+                    className="primary-navbar-link"
+                    to={"/admin"}
+                    onClick={() => {
+                      setIsOpen(false);
+                    }}
+                  >
                     Admin
                   </Link>
                 </li>
               )}
               <li>
-                <Link className="primary-navbar-link" to={"/about"}>
+                <Link
+                  className="primary-navbar-link"
+                  to={"/about"}
+                  onClick={() => {
+                    setIsOpen(false);
+                  }}
+                >
                   About
                 </Link>
               </li>
@@ -84,13 +114,16 @@ function Navbar() {
                 }}
               >
                 <Link
-                  className="primary-navbar-link inline-block"
+                  className="primary-navbar-link"
                   to={"/notifications"}
+                  onClick={() => {
+                    setIsOpen(false);
+                  }}
                 >
                   {unreadInvitations > 0 ? <MailDot></MailDot> : <Mail></Mail>}
                 </Link>
               </li>
-              <div>
+              <li>
                 <Button
                   variant="navbar"
                   onClick={async () => {
@@ -104,27 +137,46 @@ function Navbar() {
                       console.error(error.message);
                     }
 
+                    setIsOpen(false);
                     navigate("/auth");
                   }}
                 >
                   Sign Out
                 </Button>
-              </div>
+              </li>
             </>
           ) : (
             <>
               <li>
-                <Link className="primary-navbar-link" to={"/"}>
+                <Link
+                  className="primary-navbar-link"
+                  to={"/"}
+                  onClick={() => {
+                    setIsOpen(false);
+                  }}
+                >
                   Home
                 </Link>
               </li>
               <li>
-                <Link className="primary-navbar-link" to={"/about"}>
+                <Link
+                  className="primary-navbar-link"
+                  to={"/about"}
+                  onClick={() => {
+                    setIsOpen(false);
+                  }}
+                >
                   About
                 </Link>
               </li>
               <li className="md:ml-auto">
-                <Link className="primary-navbar-link" to={"/auth"}>
+                <Link
+                  className="primary-navbar-link"
+                  to={"/auth"}
+                  onClick={() => {
+                    setIsOpen(false);
+                  }}
+                >
                   Sign in
                 </Link>
               </li>
