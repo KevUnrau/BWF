@@ -166,21 +166,21 @@ export const mockSeasons = [{ id: 1, name: "26/27" }];
 
 export const mockFindRounds = [
   {
-    round: "1",
+    round: 1,
     status_id: 2,
     match_status: {
       name: "closed",
     },
   },
   {
-    round: "2",
+    round: 2,
     status_id: 3,
     match_status: {
       name: "in progress",
     },
   },
   {
-    round: "3",
+    round: 3,
     status_id: 1,
     match_status: {
       name: "open",

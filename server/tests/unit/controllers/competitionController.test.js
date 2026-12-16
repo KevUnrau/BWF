@@ -110,7 +110,7 @@ describe("getMatches", () => {
     expect(sportRepository.findMatches).toHaveBeenCalledWith({
       competition: Number(mockGetMatchesParams.competitionId),
       season: Number(mockGetMatchesParams.seasonId),
-      round: mockGetMatchesQuery.matchday,
+      round: Number(mockGetMatchesQuery.matchday),
     });
 
     expect(next).toHaveBeenCalledWith(new Error());

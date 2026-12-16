@@ -39,7 +39,7 @@ export const getMatches = async (req, res, next) => {
   try {
     const competition = Number(req.params.competitionId);
     const season = Number(req.params.seasonId);
-    const matchday = req.query.matchday;
+    const matchday = Number(req.query.matchday);
     const matches = await sportRepository.findMatches({
       competition,
       season,

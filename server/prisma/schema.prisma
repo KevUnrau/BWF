@@ -217,7 +217,7 @@ model matches {
   kickoff_at                   DateTime?     @db.Timestamptz(6)
   home_goals                   Int?
   away_goals                   Int?
-  round                        String?
+  round                        Int?
   status_id                    Int?
   season_id                    Int?
   bets                         bets[]

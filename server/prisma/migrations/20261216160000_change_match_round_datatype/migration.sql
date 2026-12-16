@@ -1,0 +1,1 @@
+ALTER TABLE "sports"."matches" ALTER COLUMN "round" TYPE int4 USING "round"::int4;

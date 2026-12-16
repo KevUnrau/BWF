@@ -95,7 +95,7 @@ describe("closeMatchday", () => {
     season: 1,
     matchday: {
       match_status: { name: "in progress" },
-      round: "1",
+      round: 1,
       status_id: 3,
     },
     matches: [
@@ -197,7 +197,7 @@ describe("closeMatchday", () => {
 
     expect(sportRepository.updateMatchdayStatus).toHaveBeenCalledWith({
       status: 2,
-      matchday: "1",
+      matchday: 1,
       competitionId: 1,
       seasonId: 1,
       db: tx,
@@ -205,7 +205,7 @@ describe("closeMatchday", () => {
 
     expect(sportRepository.updateMatchdayStatus).toHaveBeenCalledWith({
       status: 3,
-      matchday: "2",
+      matchday: 2,
       competitionId: 1,
       seasonId: 1,
       db: tx,
@@ -311,7 +311,7 @@ describe("putBets", async () => {
   const body = {
     groupId: 2,
     session: 1,
-    round: "10",
+    round: 10,
     user: 1,
     bets: [
       { id: 91, homeGoals: 1, awayGoals: 2 },

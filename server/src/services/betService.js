@@ -91,7 +91,7 @@ export async function closeMatchday(body, recalculate) {
       });
       await sportRepository.updateMatchdayStatus({
         status: 3,
-        matchday: String(Number(body.matchday.round) + 1),
+        matchday: body.matchday.round + 1,
         competitionId: body.competition,
         seasonId: body.season,
         db: tx,

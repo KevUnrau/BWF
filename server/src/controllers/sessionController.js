@@ -24,7 +24,7 @@ export const getMatchdays = async (req, res, next) => {
 
 export const getMatches = async (req, res, next) => {
   const sessionId = Number(req.params.id);
-  const round = req.query.round;
+  const round = Number(req.query.round);
   try {
     const matches = await sportService.getMatchesBySession({
       sessionId,
@@ -38,7 +38,7 @@ export const getMatches = async (req, res, next) => {
 
 export const getBets = async (req, res, next) => {
   const sessionId = Number(req.params.id);
-  const round = req.query.round;
+  const round = Number(req.query.round);
   const userId = req.user;
   const includeMatches = false;
   try {

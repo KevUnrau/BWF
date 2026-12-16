@@ -24,7 +24,7 @@ describe("getBets", () => {
     expect(betRepository.findBets).toHaveBeenCalledWith({
       userId: mockUser.id,
       sessionId: Number(mockGetBetsQuery.bettingSessionId),
-      round: mockGetBetsQuery.round,
+      round: Number(mockGetBetsQuery.round),
       includeMatches: undefined,
     });
 
@@ -41,7 +41,7 @@ describe("getBets", () => {
     expect(betRepository.findBets).toHaveBeenCalledWith({
       userId: mockUser.id,
       sessionId: Number(mockGetBetsQuery.bettingSessionId),
-      round: mockGetBetsQuery.round,
+      round: Number(mockGetBetsQuery.round),
       includeMatches: true,
     });
 

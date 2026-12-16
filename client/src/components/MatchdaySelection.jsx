@@ -18,11 +18,7 @@ function MatchdaySelection({
   }
 
   const sortedMatchdays = matchdays.sort((a, b) => {
-    if (Number(a.round) > Number(b.round)) {
-      return 1;
-    } else {
-      return -1;
-    }
+    return a.round - b.round;
   });
 
   const options = sortedMatchdays.map((matchday) => {
@@ -42,7 +38,7 @@ function MatchdaySelection({
           if (event.target.value) {
             changeHandler(
               matchdays.find((matchday) => {
-                return matchday.round === event.target.value;
+                return matchday.round === Number(event.target.value);
               }),
             );
           } else {

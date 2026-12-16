@@ -29,7 +29,7 @@ describe("getRoundsBySession", () => {
 describe("getMatchesBySession", () => {
   it("selects the matches for a betting session which is always connected to a competition and season.", async () => {
     const sessionId = 1;
-    const round = "9";
+    const round = 9;
 
     betRepository.findSessionById.mockResolvedValue(mockSession);
     sportRepository.findMatches.mockResolvedValue();

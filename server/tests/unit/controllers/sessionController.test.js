@@ -90,7 +90,7 @@ describe("getMatches", () => {
 
     expect(sportService.getMatchesBySession).toHaveBeenCalledWith({
       sessionId: Number(mockGetMatchesParams.id),
-      round: mockGetMatchesQuery.round,
+      round: Number(mockGetMatchesQuery.round),
     });
 
     expect(next).toHaveBeenCalledWith(new Error());
@@ -122,7 +122,7 @@ describe("getBets", () => {
     expect(betRepository.findBets).toHaveBeenCalledWith({
       userId: mockUser.id,
       sessionId: Number(mockGetBetsParams.id),
-      round: mockGetBetsQuery.round,
+      round: Number(mockGetBetsQuery.round),
       includeMatches,
     });
 

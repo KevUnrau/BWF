@@ -62,7 +62,7 @@ function BetMatchdayForm({ matchday, session, group }) {
     const body = {
       groupId: Number(group),
       session: Number(session),
-      round: matchday.round,
+      round: Number(matchday.round),
       bets,
     };
     try {

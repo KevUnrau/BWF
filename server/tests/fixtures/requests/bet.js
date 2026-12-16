@@ -1,7 +1,7 @@
 export const mockBetBody = {
   groupId: 2,
   session: 1,
-  round: "11",
+  round: 11,
   bets: [
     { id: 100, homeGoals: 0, awayGoals: 1 },
     { id: 101, homeGoals: 1, awayGoals: 2 },
