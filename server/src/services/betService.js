@@ -4,24 +4,45 @@ import * as betRepository from "../repositories/betRepository.js";
 import * as groupRepository from "../repositories/groupRepository.js";
 import { ConflictError, NotFoundError } from "../errors/AppError.js";
 
-export function calcBetPoints(
+export function evaluateBet(
   matchHomeGoals,
   matchAwayGoals,
   betHomeGoals,
   betAwayGoals,
 ) {
   if (matchHomeGoals === betHomeGoals && matchAwayGoals === betAwayGoals) {
-    return 3;
+    return { points: 3, predictionAccuracy: "exact" };
   }
   if (
     (matchHomeGoals > matchAwayGoals && betHomeGoals > betAwayGoals) ||
     (matchHomeGoals < matchAwayGoals && betHomeGoals < betAwayGoals) ||
     (matchHomeGoals === matchAwayGoals && betHomeGoals === betAwayGoals)
   ) {
-    return 1;
+    return { points: 1, predictionAccuracy: "result" };
   }
-  return 0;
+  return { points: 0, predictionAccuracy: "incorrect" };
 }
+
+export const sortStandings = (a, b) => {
+  //sort by points
+  if (a.points !== b.points) {
+    return b.points - a.points;
+  }
+
+  //if points equal, sort by number of correct bets
+  if (a.correctBets !== b.correctBets) {
+    return b.correctBets - a.correctBets;
+  }
+
+  //if number of correct bets equal, sort by username
+  if (a.user.name > b.user.name) {
+    return 1;
+  } else if (a.user.name < b.user.name) {
+    return -1;
+  } else {
+    return 0;
+  }
+};
 
 export async function closeMatchday(body, recalculate) {
   const status = await sportRepository.findMatchdayStatus(
@@ -44,6 +65,8 @@ export async function closeMatchday(body, recalculate) {
     throw new Error("You can't recalculate a matchday that is not closed.");
   }
 
+  const predictionAccuracies = await betRepository.findPredictionAccuracies();
+
   return prisma.$transaction(async (tx) => {
     for (const match of body.matches) {
       await sportRepository.updateMatch({
@@ -54,16 +77,24 @@ export async function closeMatchday(body, recalculate) {
       });
       const bets = await betRepository.findBetsByMatch(match.id, tx);
       for (const bet of bets) {
-        const points = calcBetPoints(
+        const { points, predictionAccuracy } = evaluateBet(
           match.homeGoals,
           match.awayGoals,
           bet.home_goals,
           bet.away_goals,
         );
-        await betRepository.updateBet(bet.id, points, tx);
+
+        const { id: predictionAccuracyId } = predictionAccuracies.find(
+          (predAcc) => {
+            return predAcc.name === predictionAccuracy;
+          },
+        );
+
+        await betRepository.updateBet(bet.id, points, predictionAccuracyId, tx);
       }
     }
-    const standings = await betRepository.calcStandings(tx);
+    const standings = await betRepository.calcPoints({ db: tx });
+    const correctBetsCounts = await betRepository.countCorrectBets({ db: tx });
 
     // When calculating standings, users who only have bets for the
     // open matchdays may have a null sum because no points
@@ -74,10 +105,21 @@ export async function closeMatchday(body, recalculate) {
     }));
 
     for (const standing of cleanedStandings) {
+      //default to 0 if user has no correct bets
+      const correctBetsCount =
+        correctBetsCounts.find((correctBetsCount) => {
+          return (
+            correctBetsCount.betting_session_id ===
+              standing.betting_session_id &&
+            correctBetsCount.user_id === standing.user_id
+          );
+        })?._count.id ?? 0;
+
       await betRepository.updateStanding(
         standing.betting_session_id,
         standing.user_id,
         standing._sum.points,
+        correctBetsCount,
         tx,
       );
     }
@@ -166,4 +208,124 @@ export async function putBets(body) {
   }
 
   return betRepository.upsertBets(body);
+}
+
+export async function getStandings(bettingSessionId, groupId) {
+  const dbStandings = await betRepository.findStandings(bettingSessionId);
+
+  const standings = dbStandings.map((standing) => {
+    return {
+      user: {
+        id: standing.users.id,
+        name: standing.users.username,
+      },
+      points: standing.points,
+      correctBets: standing.correct_bets,
+    };
+  });
+
+  //look up group members for group admin information
+  const groupMembers = await groupRepository.findMembersByGroup(groupId);
+
+  const groupAdminIds = groupMembers
+    .filter((groupMember) => {
+      return groupMember.member_roles.name === "admin";
+    })
+    .map((groupAdmin) => {
+      return groupAdmin.user_id;
+    });
+
+  //add groupAdmin info to standings
+  for (const standing of standings) {
+    if (groupAdminIds.includes(standing.user.id)) {
+      standing.user.groupAdmin = true;
+    } else {
+      standing.user.groupAdmin = false;
+    }
+  }
+
+  //sort standings
+  standings.sort(sortStandings);
+
+  //add position to standings
+  for (let index = 0; index < standings.length; index++) {
+    standings[index].position = index + 1;
+  }
+
+  const session = await betRepository.findSessionById(bettingSessionId);
+  const { round } = await sportRepository.findCurrentRound(session.season_id);
+
+  //handle first matchday
+  if (round === 1) {
+    for (const standing of standings) {
+      standing.lastMatchdayPoints = 0;
+      standing.lastMatchdayCorrectBets = 0;
+      standing.positionChange = 0;
+    }
+    return standings;
+  }
+
+  //handle matchdays with previous matchdays
+  if (round > 1) {
+    const lastMatchday = round - 1;
+    const lastMatchdayPoints = await betRepository.calcPoints({
+      matchday: lastMatchday,
+      bettingSessionId,
+    });
+    const lastMatchdayCorrectBets = await betRepository.countCorrectBets({
+      matchday: lastMatchday,
+      bettingSessionId,
+    });
+
+    for (const standing of standings) {
+      const usersLastMatchdayPoints = lastMatchdayPoints.find(
+        (lastMatchdayPoints) => {
+          return lastMatchdayPoints.user_id === standing.user.id;
+        },
+      );
+      const usersLastMatchdayCorrectBets = lastMatchdayCorrectBets.find(
+        (lastMatchdayCorrectBets) => {
+          return lastMatchdayCorrectBets.user_id === standing.user.id;
+        },
+      );
+
+      //add last matchday points to standings
+      standing.lastMatchdayPoints = usersLastMatchdayPoints
+        ? usersLastMatchdayPoints._sum.points
+        : 0;
+      //add last matchday correct bets to standings
+      standing.lastMatchdayCorrectBets = usersLastMatchdayCorrectBets
+        ? usersLastMatchdayCorrectBets._count.id
+        : 0;
+    }
+
+    //calculate last matchday standings to compare position changes
+    const lastMatchdayStandings = standings.map((standing) => {
+      const lastMatchdayStanding = { user: standing.user };
+      lastMatchdayStanding.points =
+        standing.points - standing.lastMatchdayPoints;
+      lastMatchdayStanding.correctBets =
+        standing.correctBets - standing.lastMatchdayCorrectBets;
+      return lastMatchdayStanding;
+    });
+
+    //sort last matchday standings
+    lastMatchdayStandings.sort(sortStandings);
+
+    //add position to last matchday standings
+    for (let index = 0; index < lastMatchdayStandings.length; index++) {
+      lastMatchdayStandings[index].position = index + 1;
+    }
+
+    //add position change to standings
+    for (const standing of standings) {
+      const positionDiff =
+        lastMatchdayStandings.find((lastMatchdayStanding) => {
+          return lastMatchdayStanding.user.id === standing.user.id;
+        }).position - standing.position;
+      standing.positionChange = positionDiff;
+    }
+  }
+
+  return standings;
 }

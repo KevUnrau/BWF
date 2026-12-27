@@ -9,6 +9,7 @@ vi.mock("../../../src/repositories/sportRepository.js", () => ({
   findRounds: vi.fn(),
   findCompetitions: vi.fn(),
   findSeasonsByCompetition: vi.fn(),
+  findCurrentRound: vi.fn(),
 }));
 
 export default sportRepository;

@@ -13,15 +13,14 @@ import {
   mockGetStandingsParams,
   mockPostSessionBody,
   mockDeleteSessionQuery,
+  mockGetStandingsQuery,
 } from "../../fixtures/requests/session.js";
 import {
   mockFindRounds,
   mockMatches,
 } from "../../fixtures/repositories/sport.js";
-import {
-  mockFindBets,
-  mockFindStandings,
-} from "../../fixtures/repositories/bet.js";
+import { createStanding } from "../../factories/repositories/bet.js";
+import { mockFindBets } from "../../fixtures/repositories/bet.js";
 import { mockUser } from "../../fixtures/repositories/auth.js";
 import { httpStatus } from "../../../src/constants/httpStatus";
 import * as sessionController from "../../../src/controllers/sessionController.js";
@@ -142,26 +141,30 @@ describe("getStandings", () => {
   beforeEach(() => {
     req = {};
     req.params = { ...mockGetStandingsParams };
+    req.query = { ...mockGetStandingsQuery };
   });
 
   it("calls the error handler because the find standings query failed.", async () => {
-    betRepository.findStandings.mockRejectedValue(new Error());
+    betService.getStandings.mockRejectedValue(new Error());
 
     await sessionController.getStandings(req, res, next);
 
-    expect(betRepository.findStandings).toHaveBeenCalledWith(
+    expect(betService.getStandings).toHaveBeenCalledWith(
       Number(mockGetStandingsParams.id),
+      Number(mockGetStandingsQuery.groupId),
     );
 
     expect(next).toHaveBeenCalledWith(new Error());
   });
 
   it("finds the bet sessions standings and sends them in the response body.", async () => {
-    betRepository.findStandings.mockResolvedValue(mockFindStandings);
+    const standings = [createStanding()];
+
+    betService.getStandings.mockResolvedValue(standings);
 
     await sessionController.getStandings(req, res, next);
 
-    expect(res.send).toHaveBeenCalledWith(mockFindStandings);
+    expect(res.send).toHaveBeenCalledWith(standings);
   });
 });
 

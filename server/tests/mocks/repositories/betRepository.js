@@ -3,7 +3,7 @@ import * as betRepository from "../../../src/repositories/betRepository.js";
 
 vi.mock("../../../src/repositories/betRepository.js", () => ({
   findBetsByMatch: vi.fn(),
-  calcStandings: vi.fn(),
+  calcPoints: vi.fn(),
   updateStanding: vi.fn(),
   updateBet: vi.fn(),
   createSession: vi.fn(),
@@ -17,6 +17,8 @@ vi.mock("../../../src/repositories/betRepository.js", () => ({
   deleteSession: vi.fn(),
   findBets: vi.fn(),
   findStandings: vi.fn(),
+  findPredictionAccuracies: vi.fn(),
+  countCorrectBets: vi.fn(),
 }));
 
 export default betRepository;

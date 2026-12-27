@@ -4,88 +4,183 @@ import prisma, { tx } from "../../mocks/modules/prisma.js";
 import groupRepository from "../../mocks/repositories/groupRepository.js";
 import betRepository from "../../mocks/repositories/betRepository.js";
 import sportRepository from "../../mocks/repositories/sportRepository.js";
-import { mockGroup, mockMembers } from "../../fixtures/repositories/group.js";
+import { groupRoles, mockGroup } from "../../fixtures/repositories/group.js";
+import { createMember } from "../../factories/repositories/group.js";
 import { mockMatches } from "../../fixtures/repositories/sport.js";
 import {
-  mockCalcStandings,
   mockBets,
   mockSession,
+  mockFindPredictionAccuracies,
 } from "../../fixtures/repositories/bet.js";
+import {
+  createCalcPoints,
+  createStanding,
+  createCountCorrectBets,
+} from "../../factories/repositories/bet.js";
+import { createUser } from "../../factories/repositories/auth.js";
 import * as betService from "../../../src/services/betService.js";
 
-describe("calcBetPoints", () => {
+describe("evaluateBet", () => {
   it("returns 3 for an exact prediction", () => {
     const prediction = { homeGoals: 3, awayGoals: 1 };
     const result = { homeGoals: 3, awayGoals: 1 };
 
     expect(
-      betService.calcBetPoints(
+      betService.evaluateBet(
         result.homeGoals,
         result.awayGoals,
         prediction.homeGoals,
         prediction.awayGoals,
       ),
-    ).toBe(3);
+    ).toEqual({ points: 3, predictionAccuracy: "exact" });
   });
 
-  it("returns 1 for predicting the correct match result but not the exact score", () => {
-    const prediction_draw = { homeGoals: 1, awayGoals: 1 };
-    const result_draw = { homeGoals: 4, awayGoals: 4 };
+  it.each([
+    {
+      description: "draw",
+      prediction: { homeGoals: 1, awayGoals: 1 },
+      matchResult: { homeGoals: 4, awayGoals: 4 },
+    },
+    {
+      description: "home team wins",
+      prediction: { homeGoals: 2, awayGoals: 1 },
+      matchResult: { homeGoals: 3, awayGoals: 1 },
+    },
+    {
+      description: "away team wins",
+      prediction: { homeGoals: 2, awayGoals: 3 },
+      matchResult: { homeGoals: 2, awayGoals: 5 },
+    },
+  ])(
+    "returns 1 for predicting $description but not the exact score",
+    ({ prediction, matchResult }) => {
+      expect(
+        betService.evaluateBet(
+          matchResult.homeGoals,
+          matchResult.awayGoals,
+          prediction.homeGoals,
+          prediction.awayGoals,
+        ),
+      ).toEqual({ points: 1, predictionAccuracy: "result" });
+    },
+  );
 
-    const prediction_home_win = { homeGoals: 2, awayGoals: 1 };
-    const result_home_win = { homeGoals: 3, awayGoals: 1 };
-
-    const prediction_home_lose = { homeGoals: 2, awayGoals: 3 };
-    const result_home_lose = { homeGoals: 2, awayGoals: 5 };
-
+  it.each([
+    {
+      description: "predicting home team wins while the match draws.",
+      prediction: { homeGoals: 3, awayGoals: 1 },
+      matchResult: { homeGoals: 4, awayGoals: 4 },
+    },
+    {
+      description: "predicting home team wins while the away team wins.",
+      prediction: { homeGoals: 3, awayGoals: 1 },
+      matchResult: { homeGoals: 1, awayGoals: 3 },
+    },
+  ])("returns 0 for $description", ({ prediction, matchResult }) => {
     expect(
-      betService.calcBetPoints(
-        result_draw.homeGoals,
-        result_draw.awayGoals,
-        prediction_draw.homeGoals,
-        prediction_draw.awayGoals,
+      betService.evaluateBet(
+        matchResult.homeGoals,
+        matchResult.awayGoals,
+        prediction.homeGoals,
+        prediction.awayGoals,
       ),
-    ).toBe(1);
-    expect(
-      betService.calcBetPoints(
-        result_home_win.homeGoals,
-        result_home_win.awayGoals,
-        prediction_home_win.homeGoals,
-        prediction_home_win.awayGoals,
-      ),
-    ).toBe(1);
-    expect(
-      betService.calcBetPoints(
-        result_home_lose.homeGoals,
-        result_home_lose.awayGoals,
-        prediction_home_lose.homeGoals,
-        prediction_home_lose.awayGoals,
-      ),
-    ).toBe(1);
+    ).toEqual({ points: 0, predictionAccuracy: "incorrect" });
   });
+});
 
-  it("returns 0 for not predicting the correct match result", () => {
-    const prediction_home_win = { homeGoals: 3, awayGoals: 1 };
-    const result_draw = { homeGoals: 1, awayGoals: 1 };
-    const result_away_win = { homeGoals: 1, awayGoals: 3 };
+describe("sortStandings", () => {
+  const standings = [
+    //user 1 has the least points and should be fifth
+    {
+      user: {
+        id: 1,
+        name: "user_1",
+      },
+      points: 15,
+      correctBets: 3,
+    },
+    //user 2 has the same points and correct bets as user 4, but based on the alphabetical order of the name should be third
+    {
+      user: {
+        id: 2,
+        name: "user_2",
+      },
+      points: 20,
+      correctBets: 4,
+    },
+    //user 3 has the same points as users 2 and 4 but the most correct bets, should be second
+    {
+      user: {
+        id: 3,
+        name: "user_3",
+      },
+      points: 20,
+      correctBets: 5,
+    },
+    //user 4 has the same points and correct bets as user 2, but based on the alphabetical order of the name should be fourth
+    {
+      user: {
+        id: 4,
+        name: "user_4",
+      },
+      points: 20,
+      correctBets: 4,
+    },
+    //user 5 has most points and should be first
+    {
+      user: {
+        id: 5,
+        name: "user_5",
+      },
+      points: 21,
+      correctBets: 1,
+    },
+  ];
 
-    expect(
-      betService.calcBetPoints(
-        result_draw.homeGoals,
-        result_draw.awayGoals,
-        prediction_home_win.homeGoals,
-        prediction_home_win.awayGoals,
-      ),
-    ).toBe(0);
-
-    expect(
-      betService.calcBetPoints(
-        result_away_win.homeGoals,
-        result_away_win.awayGoals,
-        prediction_home_win.homeGoals,
-        prediction_home_win.awayGoals,
-      ),
-    ).toBe(0);
+  const sortedStandings = [
+    {
+      user: {
+        id: 5,
+        name: "user_5",
+      },
+      points: 21,
+      correctBets: 1,
+    },
+    {
+      user: {
+        id: 3,
+        name: "user_3",
+      },
+      points: 20,
+      correctBets: 5,
+    },
+    {
+      user: {
+        id: 2,
+        name: "user_2",
+      },
+      points: 20,
+      correctBets: 4,
+    },
+    {
+      user: {
+        id: 4,
+        name: "user_4",
+      },
+      points: 20,
+      correctBets: 4,
+    },
+    {
+      user: {
+        id: 1,
+        name: "user_1",
+      },
+      points: 15,
+      correctBets: 3,
+    },
+  ];
+  it("sorts the standings. 1. Prio: Points, 2.Prio: Correct Bets, 3.Prio: Alphabetical order of the Name", () => {
+    expect(standings.sort(betService.sortStandings)).toEqual(sortedStandings);
   });
 });
 
@@ -105,10 +200,25 @@ describe("closeMatchday", () => {
   };
 
   const recalculate = false;
+  const sessionId = 1;
+
+  const calcPoints = [
+    createCalcPoints({ sessionId: sessionId, userId: 1, points: 10 }),
+    createCalcPoints({ sessionId: sessionId, userId: 2, points: 0 }),
+    createCalcPoints({ sessionId: sessionId, userId: 3, points: null }),
+  ];
+
+  const correctBets = [
+    createCountCorrectBets({ sessionId, userId: 1, correctBets: 2 }),
+  ];
 
   beforeEach(() => {
     betRepository.findBetsByMatch.mockResolvedValue(mockBets);
-    betRepository.calcStandings.mockResolvedValue(mockCalcStandings);
+    betRepository.calcPoints.mockResolvedValue(calcPoints);
+    betRepository.findPredictionAccuracies.mockResolvedValue(
+      mockFindPredictionAccuracies,
+    );
+    betRepository.countCorrectBets.mockResolvedValue(correctBets);
   });
 
   it("throws a not found error because the matchday does not exist.", async () => {
@@ -160,7 +270,9 @@ describe("closeMatchday", () => {
       body.matchday.round,
     );
 
-    expect(sportRepository.updateMatch).toHaveBeenCalledTimes(2);
+    expect(sportRepository.updateMatch).toHaveBeenCalledTimes(
+      body.matches.length,
+    );
     expect(sportRepository.updateMatch).toHaveBeenCalledWith({
       matchId: body.matches[0].id,
       homeGoals: body.matches[0].homeGoals,
@@ -168,29 +280,48 @@ describe("closeMatchday", () => {
       db: tx,
     });
 
-    expect(betRepository.findBetsByMatch).toHaveBeenCalledTimes(2);
+    expect(betRepository.findBetsByMatch).toHaveBeenCalledTimes(
+      body.matches.length,
+    );
     expect(betRepository.findBetsByMatch).toHaveBeenCalledWith(
       body.matches[0].id,
       tx,
     );
 
     expect(betRepository.updateBet).toHaveBeenCalledTimes(4);
-    expect(betRepository.updateBet).toHaveBeenCalledWith(mockBets[0].id, 1, tx);
-
-    expect(betRepository.calcStandings).toHaveBeenCalledTimes(1);
-
-    expect(betRepository.updateStanding).toHaveBeenCalledTimes(2);
-    expect(betRepository.updateStanding).toHaveBeenCalledWith(
-      mockCalcStandings[0].betting_session_id,
-      mockCalcStandings[0].user_id,
-      mockCalcStandings[0]._sum.points,
+    expect(betRepository.updateBet).toHaveBeenCalledWith(
+      mockBets[0].id,
+      1,
+      mockFindPredictionAccuracies[1].id,
       tx,
     );
 
-    //checks if null value for points has been transformed to 0
+    expect(betRepository.calcPoints).toHaveBeenCalledTimes(1);
+
+    expect(betRepository.updateStanding).toHaveBeenCalledTimes(
+      calcPoints.length,
+    );
     expect(betRepository.updateStanding).toHaveBeenCalledWith(
-      mockCalcStandings[1].betting_session_id,
-      mockCalcStandings[1].user_id,
+      calcPoints[0].betting_session_id,
+      calcPoints[0].user_id,
+      calcPoints[0]._sum.points,
+      correctBets[0]._count.id,
+      tx,
+    );
+
+    //checks if null value for points and no found correct bets has been transformed to 0
+    expect(betRepository.updateStanding).toHaveBeenCalledWith(
+      calcPoints[1].betting_session_id,
+      calcPoints[1].user_id,
+      0,
+      0,
+      tx,
+    );
+
+    expect(betRepository.updateStanding).toHaveBeenCalledWith(
+      calcPoints[2].betting_session_id,
+      calcPoints[2].user_id,
+      0,
       0,
       tx,
     );
@@ -233,6 +364,11 @@ describe("createSession", () => {
     name: "testSession",
   };
 
+  const members = [
+    createMember({ id: 1, userId: 1, role: groupRoles.admin.name }),
+    createMember({ id: 2, userId: 2, role: groupRoles.member.name }),
+  ];
+
   it("throws a conflict error because the session name is already in use.", async () => {
     betRepository.findSessionByName.mockResolvedValue({ id: 1 });
 
@@ -259,7 +395,7 @@ describe("createSession", () => {
 
     betRepository.createSession.mockResolvedValue(mockSession);
 
-    groupRepository.findMembersByGroup.mockResolvedValue(mockMembers);
+    groupRepository.findMembersByGroup.mockResolvedValue(members);
 
     await betService.createSession(body);
 
@@ -272,7 +408,7 @@ describe("createSession", () => {
 
     expect(betRepository.createStandings).toHaveBeenCalledWith(
       mockSession.id,
-      [{ id: mockMembers[0].user_id }, { id: mockMembers[1].user_id }],
+      [{ id: members[0].user_id }, { id: members[1].user_id }],
       tx,
     );
   });
@@ -362,5 +498,433 @@ describe("putBets", async () => {
     await betService.putBets(body);
 
     expect(betRepository.upsertBets).toHaveBeenCalledOnce();
+  });
+});
+
+describe("getStandings", () => {
+  const bettingSessionId = 1;
+  const groupId = 1;
+
+  const users = [
+    createUser({ id: 1, username: "user_1" }),
+    createUser({ id: 2, username: "user_2" }),
+    createUser({ id: 3, username: "user_3" }),
+    createUser({ id: 4, username: "user_4" }),
+  ];
+
+  const groupMembers = [
+    createMember({
+      id: 1,
+      userId: users[0].id,
+      role: groupRoles.admin.name,
+    }),
+    createMember({
+      id: 2,
+      userId: users[1].id,
+      role: groupRoles.member.name,
+    }),
+    createMember({
+      id: 3,
+      userId: users[2].id,
+      role: groupRoles.member.name,
+    }),
+    createMember({
+      id: 4,
+      userId: users[3].id,
+      role: groupRoles.member.name,
+    }),
+  ];
+
+  beforeEach(() => {
+    betRepository.findSessionById.mockResolvedValue(mockSession);
+  });
+
+  it("returns the standings on the first matchday.", async () => {
+    const currentRound = { round: 1 };
+
+    //all group members have 0 points and 0 correct bets because the first matchday is still in progress.
+    const dbStandings = [
+      createStanding({
+        points: 0,
+        correctBets: 0,
+        userId: users[1].id,
+        username: users[1].username,
+      }),
+      createStanding({
+        points: 0,
+        correctBets: 0,
+        userId: users[0].id,
+        username: users[0].username,
+      }),
+    ];
+
+    const expectedResult = [
+      {
+        user: {
+          id: users[0].id,
+          name: users[0].username,
+          groupAdmin: true,
+        },
+        points: dbStandings[1].points,
+        correctBets: dbStandings[1].correct_bets,
+        position: 1,
+        positionChange: 0,
+        lastMatchdayPoints: 0,
+        lastMatchdayCorrectBets: 0,
+      },
+      {
+        user: {
+          id: users[1].id,
+          name: users[1].username,
+          groupAdmin: false,
+        },
+        points: dbStandings[0].points,
+        correctBets: dbStandings[0].correct_bets,
+        position: 2,
+        positionChange: 0,
+        lastMatchdayPoints: 0,
+        lastMatchdayCorrectBets: 0,
+      },
+    ];
+
+    betRepository.findStandings.mockResolvedValue(dbStandings);
+    groupRepository.findMembersByGroup.mockResolvedValue(groupMembers);
+    sportRepository.findCurrentRound.mockResolvedValue(currentRound);
+
+    await expect(
+      betService.getStandings(bettingSessionId, groupId),
+    ).resolves.toEqual(expectedResult);
+
+    expect(betRepository.findStandings).toHaveBeenCalledWith(bettingSessionId);
+    expect(groupRepository.findMembersByGroup).toHaveBeenCalledWith(groupId);
+    expect(betRepository.findSessionById).toHaveBeenCalledWith(
+      bettingSessionId,
+    );
+    expect(sportRepository.findCurrentRound).toHaveBeenCalledWith(
+      mockSession.season_id,
+    );
+  });
+
+  it("returns the standings on the second matchday while no bets for the first matchday exist.", async () => {
+    const currentRound = { round: 2 };
+
+    //all group members have 0 points and 0 correct bets because no bets were submitted on the first matchday.
+    const dbStandings = [
+      createStanding({
+        points: 0,
+        correctBets: 0,
+        userId: users[1].id,
+        username: users[1].username,
+      }),
+      createStanding({
+        points: 0,
+        correctBets: 0,
+        userId: users[0].id,
+        username: users[0].username,
+      }),
+    ];
+
+    //empty arrays because no bets were submitted on the first matchday
+    const calcLastMatchdayPoints = [];
+
+    const lastMatchdayCorrectBets = [];
+
+    const expectedResult = [
+      {
+        user: {
+          id: users[0].id,
+          name: users[0].username,
+          groupAdmin: true,
+        },
+        points: dbStandings[1].points,
+        correctBets: dbStandings[1].correct_bets,
+        position: 1,
+        positionChange: 0,
+        lastMatchdayPoints: 0,
+        lastMatchdayCorrectBets: 0,
+      },
+      {
+        user: {
+          id: users[1].id,
+          name: users[1].username,
+          groupAdmin: false,
+        },
+        points: dbStandings[0].points,
+        correctBets: dbStandings[0].correct_bets,
+        position: 2,
+        positionChange: 0,
+        lastMatchdayPoints: 0,
+        lastMatchdayCorrectBets: 0,
+      },
+    ];
+
+    betRepository.findStandings.mockResolvedValue(dbStandings);
+    groupRepository.findMembersByGroup.mockResolvedValue(groupMembers);
+    sportRepository.findCurrentRound.mockResolvedValue(currentRound);
+    betRepository.calcPoints.mockResolvedValue(calcLastMatchdayPoints);
+    betRepository.countCorrectBets.mockResolvedValue(lastMatchdayCorrectBets);
+
+    await expect(
+      betService.getStandings(bettingSessionId, groupId),
+    ).resolves.toEqual(expectedResult);
+
+    expect(betRepository.calcPoints).toHaveBeenCalledWith({
+      matchday: currentRound.round - 1,
+      bettingSessionId,
+    });
+    expect(betRepository.countCorrectBets).toHaveBeenCalledWith({
+      matchday: currentRound.round - 1,
+      bettingSessionId,
+    });
+  });
+
+  it("returns the standings on the second matchday while some users have submitted bets on the first matchday.", async () => {
+    const currentRound = { round: 2 };
+
+    const dbStandings = [
+      createStanding({
+        points: 10,
+        correctBets: 1,
+        userId: users[1].id,
+        username: users[1].username,
+      }),
+      createStanding({
+        points: 0,
+        correctBets: 0,
+        userId: users[0].id,
+        username: users[0].username,
+      }),
+      createStanding({
+        points: 10,
+        correctBets: 2,
+        userId: users[2].id,
+        username: users[2].username,
+      }),
+      createStanding({
+        points: 0,
+        correctBets: 0,
+        userId: users[3].id,
+        username: users[3].username,
+      }),
+    ];
+
+    //first user has submitted bets, but got no points.
+    const calcLastMatchdayPoints = [
+      createCalcPoints({
+        sessionId: bettingSessionId,
+        userId: users[0].id,
+        points: 0,
+      }),
+      createCalcPoints({
+        sessionId: bettingSessionId,
+        userId: users[1].id,
+        points: 10,
+      }),
+      createCalcPoints({
+        sessionId: bettingSessionId,
+        userId: users[2].id,
+        points: 10,
+      }),
+    ];
+
+    const lastMatchdayCorrectBets = [
+      createCountCorrectBets({
+        sessionId: bettingSessionId,
+        userId: users[1].id,
+        correctBets: 1,
+      }),
+      createCountCorrectBets({
+        sessionId: bettingSessionId,
+        userId: users[2].id,
+        correctBets: 2,
+      }),
+    ];
+
+    const expectedResult = [
+      {
+        user: {
+          id: users[2].id,
+          name: users[2].username,
+          groupAdmin: false,
+        },
+        points: dbStandings[2].points,
+        correctBets: dbStandings[2].correct_bets,
+        position: 1,
+        positionChange: 2,
+        lastMatchdayPoints: 10,
+        lastMatchdayCorrectBets: 2,
+      },
+      {
+        user: {
+          id: users[1].id,
+          name: users[1].username,
+          groupAdmin: false,
+        },
+        points: dbStandings[0].points,
+        correctBets: dbStandings[0].correct_bets,
+        position: 2,
+        positionChange: 0,
+        lastMatchdayPoints: 10,
+        lastMatchdayCorrectBets: 1,
+      },
+      {
+        user: {
+          id: users[0].id,
+          name: users[0].username,
+          groupAdmin: true,
+        },
+        points: dbStandings[1].points,
+        correctBets: dbStandings[1].correct_bets,
+        position: 3,
+        positionChange: -2,
+        lastMatchdayPoints: 0,
+        lastMatchdayCorrectBets: 0,
+      },
+      {
+        user: {
+          id: users[3].id,
+          name: users[3].username,
+          groupAdmin: false,
+        },
+        points: dbStandings[3].points,
+        correctBets: dbStandings[3].correct_bets,
+        position: 4,
+        positionChange: 0,
+        lastMatchdayPoints: 0,
+        lastMatchdayCorrectBets: 0,
+      },
+    ];
+
+    betRepository.findStandings.mockResolvedValue(dbStandings);
+    groupRepository.findMembersByGroup.mockResolvedValue(groupMembers);
+    sportRepository.findCurrentRound.mockResolvedValue(currentRound);
+    betRepository.calcPoints.mockResolvedValue(calcLastMatchdayPoints);
+    betRepository.countCorrectBets.mockResolvedValue(lastMatchdayCorrectBets);
+
+    await expect(
+      betService.getStandings(bettingSessionId, groupId),
+    ).resolves.toEqual(expectedResult);
+  });
+
+  it("returns the standings on the third matchday.", async () => {
+    const currentRound = { round: 3 };
+
+    const dbStandings = [
+      createStanding({
+        points: 20,
+        correctBets: 3,
+        userId: users[1].id,
+        username: users[1].username,
+      }),
+      createStanding({
+        points: 21,
+        correctBets: 0,
+        userId: users[0].id,
+        username: users[0].username,
+      }),
+      createStanding({
+        points: 16,
+        correctBets: 2,
+        userId: users[2].id,
+        username: users[2].username,
+      }),
+      createStanding({
+        points: 0,
+        correctBets: 0,
+        userId: users[3].id,
+        username: users[3].username,
+      }),
+    ];
+
+    const calcLastMatchdayPoints = [
+      createCalcPoints({
+        sessionId: bettingSessionId,
+        userId: users[0].id,
+        points: 8,
+      }),
+      createCalcPoints({
+        sessionId: bettingSessionId,
+        userId: users[1].id,
+        points: 4,
+      }),
+      createCalcPoints({
+        sessionId: bettingSessionId,
+        userId: users[2].id,
+        points: 2,
+      }),
+    ];
+
+    const lastMatchdayCorrectBets = [
+      createCountCorrectBets({
+        sessionId: bettingSessionId,
+        userId: users[1].id,
+        correctBets: 1,
+      }),
+    ];
+
+    const expectedResult = [
+      {
+        user: {
+          id: users[0].id,
+          name: users[0].username,
+          groupAdmin: true,
+        },
+        points: dbStandings[1].points,
+        correctBets: dbStandings[1].correct_bets,
+        position: 1,
+        positionChange: 2,
+        lastMatchdayPoints: 8,
+        lastMatchdayCorrectBets: 0,
+      },
+      {
+        user: {
+          id: users[1].id,
+          name: users[1].username,
+          groupAdmin: false,
+        },
+        points: dbStandings[0].points,
+        correctBets: dbStandings[0].correct_bets,
+        position: 2,
+        positionChange: -1,
+        lastMatchdayPoints: 4,
+        lastMatchdayCorrectBets: 1,
+      },
+      {
+        user: {
+          id: users[2].id,
+          name: users[2].username,
+          groupAdmin: false,
+        },
+        points: dbStandings[2].points,
+        correctBets: dbStandings[2].correct_bets,
+        position: 3,
+        positionChange: -1,
+        lastMatchdayPoints: 2,
+        lastMatchdayCorrectBets: 0,
+      },
+      {
+        user: {
+          id: users[3].id,
+          name: users[3].username,
+          groupAdmin: false,
+        },
+        points: dbStandings[3].points,
+        correctBets: dbStandings[3].correct_bets,
+        position: 4,
+        positionChange: 0,
+        lastMatchdayPoints: 0,
+        lastMatchdayCorrectBets: 0,
+      },
+    ];
+
+    betRepository.findStandings.mockResolvedValue(dbStandings);
+    groupRepository.findMembersByGroup.mockResolvedValue(groupMembers);
+    sportRepository.findCurrentRound.mockResolvedValue(currentRound);
+    betRepository.calcPoints.mockResolvedValue(calcLastMatchdayPoints);
+    betRepository.countCorrectBets.mockResolvedValue(lastMatchdayCorrectBets);
+
+    await expect(
+      betService.getStandings(bettingSessionId, groupId),
+    ).resolves.toEqual(expectedResult);
   });
 });

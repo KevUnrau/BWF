@@ -1,6 +1,8 @@
 import GroupTableRow from "./GroupTableRow";
 import { useFetchData } from "../hooks/useFetchData";
 import LoadingState from "./LoadingState";
+import MatchdayWinnerIcon from "./MatchdayWinnerIcon";
+import GroupAdminIcon from "./GroupAdminIcon";
 
 function GroupTable({ sessionId, groupId }) {
   const {
@@ -29,37 +31,68 @@ function GroupTable({ sessionId, groupId }) {
     return <p>No standings available.</p>;
   }
 
+  //calc max last matchday points
+  const maxMatchdayPoints = standings.reduce((prev, current) => {
+    if (prev.lastMatchdayPoints > current.lastMatchdayPoints) {
+      return prev;
+    }
+    return current;
+  });
+
+  //find last matchday winners
+  const matchdayWinnerUsers = standings
+    .filter((standing) => {
+      return (
+        standing.lastMatchdayPoints === maxMatchdayPoints.lastMatchdayPoints &&
+        standing.lastMatchdayPoints > 0
+      );
+    })
+    .map((matchdayWinner) => {
+      return matchdayWinner.user.id;
+    });
+
   const tableRows = standings
     .sort((a, b) => {
-      if (a.points > b.points) {
-        return -1;
-      } else if (a.points < b.points) {
-        return 1;
-      } else {
-        return 0;
-      }
+      return a.position - b.position;
     })
-    .map((standing, index) => {
+    .map((standing) => {
       return (
         <GroupTableRow
           standing={standing}
-          key={standing.users.username}
-          position={index + 1}
+          key={standing.user.name}
+          matchdayWinner={matchdayWinnerUsers.includes(standing.user.id)}
         ></GroupTableRow>
       );
     });
 
   return (
-    <table>
-      <thead>
-        <tr>
-          <th>Position</th>
-          <th>Username</th>
-          <th>Total Points</th>
-        </tr>
-      </thead>
-      <tbody>{tableRows}</tbody>
-    </table>
+    <>
+      <table>
+        <thead>
+          <tr>
+            <th>
+              <span className="sm:hidden">Pos</span>
+              <span className="hidden sm:inline">Position</span>
+            </th>
+            <th>User</th>
+            <th>
+              <span className="hidden sm:inline">Last</span> Matchday
+            </th>
+            <th className="hidden sm:table-cell">Correct Bets</th>
+            <th>Points</th>
+          </tr>
+        </thead>
+        <tbody>{tableRows}</tbody>
+      </table>
+      <div className="mt-3 text-sm flex flex-col gap-1.5">
+        <div>
+          <GroupAdminIcon />: Group Admin(s)
+        </div>
+        <div>
+          <MatchdayWinnerIcon />: Matchday Winner(s)
+        </div>
+      </div>
+    </>
   );
 }
 

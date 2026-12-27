@@ -1,7 +1,8 @@
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import authRepository from "../../mocks/repositories/authRepository.js";
 import argon2 from "../../mocks/modules/argon2.js";
-import { mockUser } from "../../fixtures/repositories/auth.js";
+import { mockUser, userRoles } from "../../fixtures/repositories/auth.js";
+import { createUser } from "../../factories/repositories/auth.js";
 import * as authService from "../../../src/services/authService.js";
 
 describe("hashSHA256", () => {
@@ -17,9 +18,10 @@ describe("createUser", () => {
     name: mockUser.username,
     password: "password",
   };
+  const existingUser = createUser();
 
   it("throws a conflict error because the mail is already in use.", async () => {
-    authRepository.findUserByMail.mockResolvedValue(mockUser);
+    authRepository.findUserByMail.mockResolvedValue(existingUser);
 
     await expect(authService.createUser(user)).rejects.toThrow(
       "This mail is already in use.",
@@ -28,7 +30,7 @@ describe("createUser", () => {
 
   it("throws a conflict error because the username is already in use.", async () => {
     authRepository.findUserByMail.mockResolvedValue(null);
-    authRepository.findUserByName.mockResolvedValue(mockUser);
+    authRepository.findUserByName.mockResolvedValue(existingUser);
 
     await expect(authService.createUser(user)).rejects.toThrow(
       "This name is already in use. Please choose another one.",
@@ -80,15 +82,16 @@ describe("createSession", () => {
 });
 
 describe("signIn", () => {
-  const user = { mail: mockUser.mail, password: "password" };
+  const signInData = { mail: mockUser.mail, password: "password" };
+  const user = createUser();
 
   beforeEach(() => {
-    authRepository.findUserByMail.mockResolvedValue(mockUser);
+    authRepository.findUserByMail.mockResolvedValue(user);
   });
 
   it("throws an invalid credentials error because the entered mail could not be found in database.", async () => {
     authRepository.findUserByMail.mockResolvedValue(null);
-    await expect(authService.signIn(user)).rejects.toThrow(
+    await expect(authService.signIn(signInData)).rejects.toThrow(
       "Invalid credentials.",
     );
   });
@@ -96,25 +99,25 @@ describe("signIn", () => {
   it("throws an invalid credentials error because the entered password is not correct.", async () => {
     argon2.verify.mockResolvedValue(false);
 
-    await expect(authService.signIn(user)).rejects.toThrow(
+    await expect(authService.signIn(signInData)).rejects.toThrow(
       "Invalid credentials.",
     );
 
     expect(argon2.verify).toHaveBeenCalledWith(
-      mockUser.password_hash,
-      user.password,
+      user.password_hash,
+      signInData.password,
     );
   });
 
   it("logs in a user and creates the corresponding session.", async () => {
     argon2.verify.mockResolvedValue(true);
 
-    await expect(authService.signIn(user)).resolves.toStrictEqual({
+    await expect(authService.signIn(signInData)).resolves.toStrictEqual({
       user: {
-        id: mockUser.id,
-        username: mockUser.username,
-        mail: mockUser.mail,
-        role_id: mockUser.role_id,
+        id: user.id,
+        username: user.username,
+        mail: user.mail,
+        role_id: user.role_id,
       },
       tokens: { token: expect.any(String), refreshToken: expect.any(String) },
     });
@@ -178,7 +181,7 @@ describe("refresh", () => {
         username: mockUser.username,
         id: mockUser.id,
         mail: mockUser.mail,
-        role_id: mockUser.role_id,
+        role_id: userRoles.user.id,
       },
     };
 
@@ -197,7 +200,7 @@ describe("refresh", () => {
         username: mockUser.username,
         id: mockUser.id,
         mail: mockUser.mail,
-        role_id: mockUser.role_id,
+        role_id: userRoles.user.id,
       },
     };
 

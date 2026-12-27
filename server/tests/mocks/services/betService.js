@@ -6,6 +6,7 @@ vi.mock("../../../src/services/betService.js", () => ({
   closeMatchday: vi.fn(),
   createSession: vi.fn(),
   deleteSession: vi.fn(),
+  getStandings: vi.fn(),
 }));
 
 export default betService;

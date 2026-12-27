@@ -1,7 +1,7 @@
-export const mockMembers = [
-  { id: 1, user_id: 1, joined_at: new Date("2026-11-09T18:00:00.000Z") },
-  { id: 2, user_id: 2, joined_at: new Date("2026-11-08T18:00:00.000Z") },
-];
+export const groupRoles = {
+  admin: { id: 1, name: "admin" },
+  member: { id: 2, name: "member" },
+};
 
 export const mockGroup = {
   id: 13,
@@ -10,16 +10,11 @@ export const mockGroup = {
 };
 
 export const mockMemberRole = {
-  member_roles: { name: "member" },
+  member_roles: { name: groupRoles.member.name },
 };
 
 export const mockAdminRole = {
-  member_roles: { name: "admin" },
-};
-
-export const groupRoles = {
-  admin: 1,
-  member: 2,
+  member_roles: { name: groupRoles.admin.name },
 };
 
 export const mockInvitations = [
@@ -45,6 +40,6 @@ export const mockGroupMemberships = [
     groups: { name: mockGroup.name },
     mockMemberRole,
     group_id: mockGroup.id,
-    role_id: groupRoles.member,
+    role_id: groupRoles.member.id,
   },
 ];

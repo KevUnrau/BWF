@@ -3,7 +3,8 @@ import {
   mockCreateUserBody,
   mockSignInBody,
 } from "../../fixtures/requests/auth.js";
-import { mockUser } from "../../fixtures/repositories/auth.js";
+import { mockUser, userRoles } from "../../fixtures/repositories/auth.js";
+import { createUser } from "../../factories/repositories/auth.js";
 import { mockTokens } from "../../fixtures/services/auth.js";
 import { httpStatus } from "../../../src/constants/httpStatus.js";
 import {
@@ -17,10 +18,12 @@ import * as authController from "../../../src/controllers/authController.js";
 let req = {};
 
 describe("signUp", () => {
+  const user = createUser();
+
   beforeEach(() => {
     req = {};
     req.body = { ...mockCreateUserBody };
-    authService.createUser.mockResolvedValue(mockUser);
+    authService.createUser.mockResolvedValue(user);
   });
 
   it("calls the error handler because the user creation failed due to already existing mail.", async () => {
@@ -41,7 +44,7 @@ describe("signUp", () => {
 
     await authController.signUp(req, res, next);
 
-    expect(authService.createSession).toHaveBeenCalledWith(mockUser.id);
+    expect(authService.createSession).toHaveBeenCalledWith(user.id);
 
     expect(res.status).toHaveBeenCalledWith(httpStatus.created);
     expect(res.send).toHaveBeenCalledWith({
@@ -63,13 +66,15 @@ describe("signUp", () => {
     expect(res.send).toHaveBeenCalledWith({
       message: "User created.",
       token: mockTokens.token,
-      user: mockUser,
+      user: user,
       refreshToken: mockTokens.refreshToken,
     });
   });
 });
 
 describe("signIn", () => {
+  const user = createUser();
+
   beforeEach(() => {
     req = {};
     req.body = { ...mockSignInBody };
@@ -87,7 +92,7 @@ describe("signIn", () => {
 
   it("logs in the user, sets refresh token cookie and sends http success status and response body containing the access token.", async () => {
     authService.signIn.mockResolvedValue({
-      user: mockUser,
+      user: user,
       tokens: mockTokens,
     });
 
@@ -102,7 +107,7 @@ describe("signIn", () => {
     expect(res.send).toHaveBeenCalledWith({
       message: "Login successful.",
       token: mockTokens.token,
-      user: mockUser,
+      user: user,
       refreshToken: mockTokens.refreshToken,
     });
   });
@@ -150,8 +155,9 @@ describe("refresh", () => {
       id: mockUser.id,
       username: mockUser.username,
       mail: mockUser.mail,
-      role_id: mockUser.role_id,
+      role_id: userRoles.user.id,
     };
+
     const newToken = "newToken";
 
     authService.refresh.mockResolvedValue({ user, token: newToken });

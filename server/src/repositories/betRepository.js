@@ -46,10 +46,12 @@ export function findStandings(bettingSessionId, db = prisma) {
     select: {
       users: {
         select: {
+          id: true,
           username: true,
         },
       },
       points: true,
+      correct_bets: true,
       updated_at: true,
     },
   });
@@ -167,20 +169,51 @@ export function findBetsByMatch(matchId, db = prisma) {
   });
 }
 
-export function updateBet(betId, points, db = prisma) {
-  return db.bets.update({ data: { points: points }, where: { id: betId } });
+export function updateBet(betId, points, predictionAccuracyId, db = prisma) {
+  return db.bets.update({
+    data: { points: points, prediction_accuracy_id: predictionAccuracyId },
+    where: { id: betId },
+  });
 }
 
-export function calcStandings(db = prisma) {
+export function calcPoints({ matchday, bettingSessionId, db = prisma }) {
   return db.bets.groupBy({
     by: ["betting_session_id", "user_id"],
+    ...((matchday || bettingSessionId) && {
+      where: {
+        ...(matchday && { matches: { round: matchday } }),
+        ...(bettingSessionId && { betting_session_id: bettingSessionId }),
+      },
+    }),
     _sum: { points: true },
   });
 }
 
-export function updateStanding(sessionId, userId, points, db = prisma) {
+export function countCorrectBets({ matchday, bettingSessionId, db = prisma }) {
+  return db.bets.groupBy({
+    by: ["betting_session_id", "user_id"],
+    where: {
+      prediction_accuracy: { name: "exact" },
+      ...(matchday && { matches: { round: matchday } }),
+      ...(bettingSessionId && { betting_session_id: bettingSessionId }),
+    },
+    _count: { id: true },
+  });
+}
+
+export function updateStanding(
+  sessionId,
+  userId,
+  points,
+  correctBetsCount,
+  db = prisma,
+) {
   return db.bets_standings.update({
-    data: { points: points, updated_at: new Date().toISOString() },
+    data: {
+      points: points,
+      correct_bets: correctBetsCount,
+      updated_at: new Date().toISOString(),
+    },
     where: {
       betting_session_id_user_id: {
         betting_session_id: sessionId,
@@ -188,4 +221,8 @@ export function updateStanding(sessionId, userId, points, db = prisma) {
       },
     },
   });
+}
+
+export function findPredictionAccuracies(db = prisma) {
+  return db.prediction_accuracy.findMany({ select: { id: true, name: true } });
 }

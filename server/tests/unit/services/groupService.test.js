@@ -5,13 +5,14 @@ import betRepository from "../../mocks/repositories/betRepository.js";
 import authRepository from "../../mocks/repositories/authRepository.js";
 import { mockSessions } from "../../fixtures/repositories/bet.js";
 import {
-  mockMembers,
   mockGroup,
   groupRoles,
   mockInvitations,
   mockGroupMemberships,
 } from "../../fixtures/repositories/group.js";
+import { createMember } from "../../factories/repositories/group.js";
 import { mockUser } from "../../fixtures/repositories/auth.js";
+import { createUser } from "../../factories/repositories/auth.js";
 import * as groupService from "../../../src/services/groupService.js";
 
 describe("joinGroup", () => {
@@ -83,7 +84,7 @@ describe("joinGroup", () => {
     expect(groupRepository.createMember).toHaveBeenCalledWith(
       groupId,
       userId,
-      groupRoles.member,
+      groupRoles.member.id,
       tx,
     );
 
@@ -101,23 +102,30 @@ describe("joinGroup", () => {
 describe("removeMember", () => {
   const groupId = 13;
 
+  const members = [
+    createMember({ id: 1, userId: 1, role: groupRoles.member.name }),
+    createMember({ id: 2, userId: 2, role: groupRoles.admin.name }),
+  ];
+
   beforeEach(() => {
     groupRepository.findGroupsByUser.mockResolvedValue(mockGroupMemberships);
     betRepository.findSessions.mockResolvedValue(mockSessions);
     betRepository.deleteStanding.mockResolvedValue();
     betRepository.deleteBets.mockResolvedValue();
     groupRepository.deleteMember.mockResolvedValue();
-    groupRepository.findMembersByGroup.mockResolvedValue(mockMembers);
+    groupRepository.findMembersByGroup.mockResolvedValue(members);
     groupRepository.countAdmins.mockResolvedValue(1);
   });
 
   it("throws a not found error because the user is not a member of the group.", async () => {
+    const userId = 3;
+
     groupRepository.findGroupsByUser.mockResolvedValue([]);
 
     await expect(
       groupService.removeMember({
         groupId: groupId,
-        userId: mockUser.id,
+        userId: userId,
       }),
     ).rejects.toThrow("User is not a member of this group.");
   });
@@ -125,7 +133,7 @@ describe("removeMember", () => {
   it("removes a member.", async () => {
     await groupService.removeMember({
       groupId: groupId,
-      userId: mockUser.id,
+      userId: members[0].user_id,
     });
 
     expect(betRepository.findSessions).toHaveBeenCalledWith(groupId, tx);
@@ -135,20 +143,20 @@ describe("removeMember", () => {
     );
     expect(betRepository.deleteStanding).toHaveBeenCalledWith(
       mockSessions[1].id,
-      mockUser.id,
+      members[0].user_id,
       tx,
     );
 
     expect(betRepository.deleteBets).toHaveBeenCalledTimes(mockSessions.length);
     expect(betRepository.deleteBets).toHaveBeenCalledWith(
       mockSessions[1].id,
-      mockUser.id,
+      members[0].user_id,
       tx,
     );
 
     expect(groupRepository.deleteMember).toHaveBeenCalledWith(
       groupId,
-      mockUser.id,
+      members[0].user_id,
       tx,
     );
 
@@ -170,7 +178,7 @@ describe("removeMember", () => {
 
     await groupService.removeMember({
       groupId: groupId,
-      userId: mockUser.id,
+      userId: members[1].user_id,
     });
 
     expect(groupRepository.deleteGroup).toHaveBeenCalledWith(groupId, tx);
@@ -181,13 +189,13 @@ describe("removeMember", () => {
 
     await groupService.removeMember({
       groupId: groupId,
-      userId: mockUser.id,
+      userId: members[1].user_id,
     });
 
     expect(groupRepository.updateMemberRole).toHaveBeenCalledWith(
       groupId,
-      mockMembers[1].user_id,
-      groupRoles.admin,
+      members[0].user_id,
+      groupRoles.admin.id,
       tx,
     );
   });
@@ -245,7 +253,7 @@ describe("createGroup", () => {
       id: 13,
       group_id: mockGroup.id,
       user_id: mockUser.id,
-      role_id: groupRoles.admin,
+      role_id: groupRoles.admin.id,
       joined_at: new Date(),
     };
     groupRepository.createMember.mockResolvedValue(mockMember);
@@ -261,7 +269,7 @@ describe("createGroup", () => {
     expect(groupRepository.createMember).toHaveBeenCalledWith(
       mockGroup.id,
       mockUser.id,
-      groupRoles.admin,
+      groupRoles.admin.id,
       tx,
     );
   });
@@ -307,16 +315,12 @@ describe("createInvitation", () => {
   });
 
   it("throws a conflict error because the user tried to invite himself.", async () => {
-    const invitedUser = { ...mockUser };
+    const invitedUser = createUser();
     invitedUser.id = invitedByUserId;
     authRepository.findUserByName.mockResolvedValue(invitedUser);
 
     await expect(
-      groupService.createInvitation(
-        groupId,
-        mockUser.username,
-        invitedByUserId,
-      ),
+      groupService.createInvitation(groupId, invitedUser.id, invitedByUserId),
     ).rejects.toThrow("You can't invite yourself.");
   });
 

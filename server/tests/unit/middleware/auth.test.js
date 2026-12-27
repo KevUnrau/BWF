@@ -8,17 +8,15 @@ import {
   mockMemberRole,
   mockAdminRole,
 } from "../../fixtures/repositories/group.js";
-import {
-  mockUser,
-  mockAdminUser,
-  mockNonAdminUser,
-} from "../../fixtures/repositories/auth.js";
+import { mockUser, userRoles } from "../../fixtures/repositories/auth.js";
+import { createUserWithRole } from "../../factories/repositories/auth.js";
 import {
   InvalidCredentialsError,
   TokenExpiredError,
   ForbiddenError,
 } from "../../../src/errors/AppError.js";
 import * as auth from "../../../src/middleware/auth.js";
+import { createUserWithRole } from "../../factories/repositories/auth.js";
 
 describe("extractGroup", () => {
   it.each([
@@ -101,28 +99,28 @@ describe("auth", () => {
 
 describe("adminAuth", () => {
   it("calls error handler with a forbidden error because the user in not an admin.", async () => {
-    const req = { user: mockNonAdminUser.id };
+    const nonAdminUser = createUserWithRole({ role: userRoles.user });
+    const req = { user: nonAdminUser.id };
 
-    authRepository.findUserById.mockResolvedValue(mockNonAdminUser);
+    authRepository.findUserById.mockResolvedValue(nonAdminUser);
 
     await auth.adminAuth(req, res, next);
 
-    expect(authRepository.findUserById).toHaveBeenCalledWith(
-      mockNonAdminUser.id,
-    );
+    expect(authRepository.findUserById).toHaveBeenCalledWith(nonAdminUser.id);
 
     expect(next).toHaveBeenCalledOnce();
     expect(next).toHaveBeenCalledWith(expect.any(ForbiddenError));
   });
 
   it("authenticates user as an admin and calls the next middleware.", async () => {
-    const req = { user: mockAdminUser.id };
+    const adminUser = createUserWithRole({ role: userRoles.admin });
+    const req = { user: adminUser.id };
 
-    authRepository.findUserById.mockResolvedValue(mockAdminUser);
+    authRepository.findUserById.mockResolvedValue(adminUser);
 
     await auth.adminAuth(req, res, next);
 
-    expect(authRepository.findUserById).toHaveBeenCalledWith(mockAdminUser.id);
+    expect(authRepository.findUserById).toHaveBeenCalledWith(adminUser.id);
 
     expect(next).toHaveBeenCalledOnce();
     expect(next).toHaveBeenCalledWith();

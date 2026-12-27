@@ -12,6 +12,8 @@ export const mockGetBetsQuery = { round: "9" };
 
 export const mockGetStandingsParams = { id: "3" };
 
+export const mockGetStandingsQuery = { groupId: "1" };
+
 export const mockPostSessionBody = {
   groupId: 7,
   competition: 1,

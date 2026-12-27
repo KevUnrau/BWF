@@ -56,8 +56,9 @@ export const getBets = async (req, res, next) => {
 
 export const getStandings = async (req, res, next) => {
   const bettingSessionId = Number(req.params.id);
+  const groupId = Number(req.query.groupId);
   try {
-    const standings = await betRepository.findStandings(bettingSessionId);
+    const standings = await betService.getStandings(bettingSessionId, groupId);
     res.send(standings);
   } catch (error) {
     next(error);

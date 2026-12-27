@@ -24,11 +24,6 @@ export const mockSession = {
   season_id: 3,
 };
 
-export const mockCalcStandings = [
-  { betting_session_id: 1, user_id: 1, _sum: { points: 4 } },
-  { betting_session_id: 1, user_id: 2, _sum: { points: null } },
-];
-
 export const mockBets = [
   { id: 1, home_goals: 2, away_goals: 3 },
   { id: 2, home_goals: 3, away_goals: 4 },
@@ -239,19 +234,8 @@ export const mockFindBetsWithMatches = [
   },
 ];
 
-export const mockFindStandings = [
-  {
-    points: 13,
-    users: {
-      username: "user_1",
-    },
-    updated_at: new Date("2026-11-09T18:00:00.000Z"),
-  },
-  {
-    points: 20,
-    users: {
-      username: "user_2",
-    },
-    updated_at: new Date("2026-11-09T18:00:00.000Z"),
-  },
+export const mockFindPredictionAccuracies = [
+  { id: 1, name: "exact" },
+  { id: 2, name: "result" },
+  { id: 3, name: "incorrect" },
 ];

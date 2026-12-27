@@ -1,9 +1,9 @@
 import prisma from "../prisma/client.js";
 
-export function findCurrentRound(competitionId, db = prisma) {
+export function findCurrentRound(seasonId, db = prisma) {
   return db.matches.findFirst({
     where: {
-      competition_id: competitionId,
+      season_id: seasonId,
       status_id: 3,
     },
     select: {
