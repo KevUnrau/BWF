@@ -3,14 +3,20 @@ import { useState } from "react";
 import { useApi } from "../api/client";
 import { useToast } from "../context/ToastContext";
 import { useNavigate } from "react-router";
+import Form from "./Form";
+import FieldGroup from "./FieldGroup";
 
 function AddGroup() {
-  const [group, setGroup] = useState("");
+  const [groupName, setGroupName] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { apiFetch } = useApi();
   const navigate = useNavigate();
   const { toast } = useToast();
-  async function handleSubmit(groupName) {
+
+  async function handleSubmit(event) {
     try {
+      event.preventDefault();
+      setIsSubmitting(true);
       const body = { groupName };
       const group = await apiFetch(`/groups`, {
         method: "POST",
@@ -19,30 +25,34 @@ function AddGroup() {
       navigate(`/group/${group.id}/settings`);
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   }
   return (
-    <div className="single-input">
-      <label htmlFor="addGroup">Create group: </label>
-      <input
-        type="text"
+    <Form onSubmit={handleSubmit}>
+      <FieldGroup
         id="addGroup"
-        onChange={(event) => {
-          setGroup(event.target.value);
-        }}
-        value={group}
-        min={4}
-        max={50}
-        placeholder="group name"
-      ></input>
-      <Button
-        onClick={() => {
-          handleSubmit(group);
-        }}
+        title="Create Group"
+        description="Create a new betting group."
       >
-        Create
+        <input
+          type="text"
+          id="addGroup"
+          onChange={(event) => {
+            setGroupName(event.target.value);
+          }}
+          value={groupName}
+          min={4}
+          max={50}
+          placeholder="Enter group name"
+        ></input>
+      </FieldGroup>
+
+      <Button disabled={isSubmitting} type="submit">
+        {isSubmitting ? "Creating..." : "Create"}
       </Button>
-    </div>
+    </Form>
   );
 }
 

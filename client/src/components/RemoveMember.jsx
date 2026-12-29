@@ -2,45 +2,57 @@ import Button from "./Button";
 import { useState } from "react";
 import { useApi } from "../api/client";
 import { useToast } from "../context/ToastContext";
+import Form from "./Form";
+import FieldGroup from "./FieldGroup";
 
 function RemoveMember({ groupId }) {
   const [member, setMember] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const { apiFetch } = useApi();
   const { toast } = useToast();
-  async function handleSubmit(username) {
+
+  async function handleSubmit(event) {
     try {
-      await apiFetch(`/groups/${groupId}/members?member=${username}`, {
+      event.preventDefault();
+      setIsSubmitting(true);
+      await apiFetch(`/groups/${groupId}/members?member=${member}`, {
         method: "DELETE",
       });
-      toast.success(`${username} removed.`);
+      toast.success(`${member} removed.`);
       setMember("");
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   }
   return (
-    <div className="single-input">
-      <label htmlFor="removeMember">Remove member from group: </label>
-      <input
-        type="text"
+    <Form onSubmit={handleSubmit}>
+      <FieldGroup
         id="removeMember"
-        onChange={(event) => {
-          setMember(event.target.value);
-        }}
-        value={member}
-        min={4}
-        max={30}
-        placeholder="username"
-      ></input>
-      <Button
-        onClick={() => {
-          handleSubmit(member);
-        }}
-        variant="danger"
+        title={"Remove Member"}
+        description={
+          "Remove a user from the group. This will also delete the users bets and standings for this group."
+        }
       >
-        Remove
+        <input
+          type="text"
+          id="removeMember"
+          onChange={(event) => {
+            setMember(event.target.value);
+          }}
+          value={member}
+          min={4}
+          max={30}
+          placeholder="Enter username"
+        ></input>
+      </FieldGroup>
+
+      <Button disabled={isSubmitting} type="submit" variant="danger">
+        {isSubmitting ? "Removing..." : "Remove"}
       </Button>
-    </div>
+    </Form>
   );
 }
 

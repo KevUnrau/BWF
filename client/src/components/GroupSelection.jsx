@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { useFetchData } from "../hooks/useFetchData";
 import LoadingState from "./LoadingState";
 
-function GroupSelection({ selectedGroup }) {
+function GroupSelection({ id, selectedGroup }) {
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -27,7 +27,7 @@ function GroupSelection({ selectedGroup }) {
   }
 
   if (!groups || groups.length === 0) {
-    return <p>No groups found.</p>;
+    return <p>No groups found. Click on the plus icon to create one.</p>;
   }
 
   const options = groups.map((group) => {
@@ -39,26 +39,23 @@ function GroupSelection({ selectedGroup }) {
   });
 
   return (
-    <>
-      <label htmlFor="select-group">Please select a group:</label>
-      <select
-        id="select-group"
-        onChange={(event) => {
-          const groupId = event.target.value;
-          if (groupId) {
-            navigate(`/group/${groupId}`);
-          } else {
-            navigate("/group");
-          }
-        }}
-        value={selectedGroup ? selectedGroup : ""}
-      >
-        <option key={"group-null"} value={""}>
-          --Group--
-        </option>
-        {options}
-      </select>
-    </>
+    <select
+      id={id}
+      onChange={(event) => {
+        const groupId = event.target.value;
+        if (groupId) {
+          navigate(`/group/${groupId}`);
+        } else {
+          navigate("/group");
+        }
+      }}
+      value={selectedGroup ? selectedGroup : ""}
+    >
+      <option key={"group-null"} value={""}>
+        --Group--
+      </option>
+      {options}
+    </select>
   );
 }
 

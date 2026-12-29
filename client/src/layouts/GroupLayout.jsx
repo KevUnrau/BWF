@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import GroupSelection from "../components/GroupSelection.jsx";
 import SessionSelection from "../components/SessionSelection.jsx";
 import { Settings, SquarePlus } from "lucide-react";
+import FieldGroup from "../components/FieldGroup.jsx";
 
 function GroupLayout() {
   const { user } = useAuth();
@@ -14,7 +15,7 @@ function GroupLayout() {
 
   return (
     <>
-      <section id="groups">
+      <section id="groups" className="max-w-md mb-4">
         <h2>
           Groups{" "}
           {groupId ? (
@@ -27,15 +28,28 @@ function GroupLayout() {
             </Link>
           )}
         </h2>
-        <div>
-          <GroupSelection selectedGroup={groupId}></GroupSelection>
-        </div>
-        <div>
+        <FieldGroup
+          title="Group"
+          description="Select one of your groups."
+          variant="independent"
+        >
+          <GroupSelection
+            id="select-group"
+            selectedGroup={groupId}
+          ></GroupSelection>
+        </FieldGroup>
+
+        <FieldGroup
+          title="Session"
+          description="Select one of the groups betting sessions."
+          variant="independent"
+        >
           <SessionSelection
+            id="select-session"
             selectedGroup={groupId}
             selectedSession={sessionId}
           ></SessionSelection>
-        </div>
+        </FieldGroup>
       </section>
       <Outlet></Outlet>
     </>

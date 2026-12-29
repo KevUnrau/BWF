@@ -5,7 +5,7 @@ function GroupStandings() {
   const { groupId, sessionId } = useParams();
   return (
     <>
-      <h2>Standings</h2>
+      <h3>Standings</h3>
       <GroupTable sessionId={sessionId} groupId={groupId}></GroupTable>
     </>
   );

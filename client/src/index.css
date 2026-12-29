@@ -21,7 +21,7 @@ html {
 }
 
 select {
-  @apply bg-brand m-1 p-2 rounded-md hover:bg-brand-hover active:bg-brand-hover;
+  @apply cursor-pointer bg-brand m-1 p-2 rounded-md hover:bg-brand-hover active:bg-brand-hover;
 }
 
 .primary-navbar-link {
@@ -76,16 +76,4 @@ td.text {
 
 .bullet-list {
   @apply list-disc list-inside;
-}
-
-form {
-  @apply bg-surface border border-brand rounded-md  p-2 my-2;
-}
-
-.simple-form {
-  @apply flex flex-col gap-2 items-baseline;
-}
-
-.single-input {
-  @apply bg-surface p-2 my-2 border border-brand rounded-md;
 }

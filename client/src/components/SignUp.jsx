@@ -1,9 +1,11 @@
 import Button from "./Button";
+import Form from "./Form";
 import { useState } from "react";
 import { useApi } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../context/ToastContext";
+import FieldGroup from "./FieldGroup";
 
 function SignUp() {
   const [user, setUser] = useState({ mail: "", name: "", password: "" });
@@ -34,49 +36,47 @@ function SignUp() {
 
   return (
     <>
-      <h2>Sign Up</h2>
-      <form className="simple-form" onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="mail">Email:</label>
+      <Form title="Sign up" onSubmit={handleSubmit}>
+        <FieldGroup id="mail" title="Email">
           <input
             id="mail"
             type="email"
-            placeholder="mail"
+            placeholder="Enter mail"
             value={user.mail}
             onChange={(event) => {
               setUser({ ...user, mail: event.target.value });
             }}
           ></input>
-        </div>
-        <div>
-          <label htmlFor="username">Username:</label>
+        </FieldGroup>
+
+        <FieldGroup id="username" title="Username">
           <input
             id="username"
             type="text"
-            placeholder="username"
+            placeholder="Enter username"
             value={user.name}
             onChange={(event) => {
               setUser({ ...user, name: event.target.value });
             }}
           ></input>
-        </div>
-        <div>
-          <label htmlFor="password">Password:</label>
+        </FieldGroup>
+
+        <FieldGroup id="password" title="Password">
           <input
             id="password"
             type="password"
-            placeholder="password"
+            placeholder="Enter password"
             value={user.password}
             onChange={(event) => {
               setUser({ ...user, password: event.target.value });
             }}
           ></input>
-        </div>
+        </FieldGroup>
 
         <Button disabled={isSubmitting} type="submit">
           {isSubmitting ? "Signing up..." : "Sign up"}
         </Button>
-      </form>
+      </Form>
     </>
   );
 }

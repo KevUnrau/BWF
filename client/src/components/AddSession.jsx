@@ -4,6 +4,8 @@ import SeasonSelection from "./SeasonSelection";
 import Button from "./Button";
 import { useApi } from "../api/client";
 import { useToast } from "../context/ToastContext";
+import FieldGroup from "./FieldGroup";
+import Form from "./Form";
 
 function AddSession({ groupId }) {
   const [name, setName] = useState("");
@@ -61,9 +63,16 @@ function AddSession({ groupId }) {
   }
 
   return (
-    <form className="simple-form" onSubmit={handleSubmit}>
-      <div>
-        <label htmlFor="session-name">Session name:</label>
+    <Form
+      title="Add Session"
+      description="Create a new betting session for this group."
+      onSubmit={handleSubmit}
+    >
+      <FieldGroup
+        id="session-name"
+        title="Session name"
+        description="Choose the sessions name."
+      >
         <input
           id="session-name"
           type="text"
@@ -74,26 +83,39 @@ function AddSession({ groupId }) {
             setName(event.target.value);
           }}
           value={name}
-          placeholder="session name"
+          placeholder="Enter session name"
         ></input>
-      </div>
-      <div>
+      </FieldGroup>
+
+      <FieldGroup
+        title="Competition"
+        description="Choose a competition for this betting session."
+      >
         <CompetitionSelection
+          id="competition"
+          includeLabel={false}
           changeHandler={handleCompetitionSelection}
           selectedCompetition={competition}
         ></CompetitionSelection>
-      </div>
-      <div>
+      </FieldGroup>
+
+      <FieldGroup
+        title="Season"
+        description="Choose the competitions season for this betting session."
+      >
         <SeasonSelection
+          id="season"
+          includeLabel={false}
           changeHandler={handleSeasonSelection}
           selectedCompetition={competition}
           selectedSeason={season}
         ></SeasonSelection>
-      </div>
+      </FieldGroup>
+
       <Button disabled={isSubmitting} type="submit">
         {isSubmitting ? "Creating..." : "Create"}
       </Button>
-    </form>
+    </Form>
   );
 }
 

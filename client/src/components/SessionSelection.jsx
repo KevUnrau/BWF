@@ -2,7 +2,7 @@ import { useNavigate } from "react-router";
 import { useFetchData } from "../hooks/useFetchData";
 import LoadingState from "./LoadingState";
 
-function SessionSelection({ selectedGroup, selectedSession }) {
+function SessionSelection({ id, selectedGroup, selectedSession }) {
   const navigate = useNavigate();
   const {
     data: sessions,
@@ -23,7 +23,12 @@ function SessionSelection({ selectedGroup, selectedSession }) {
   }
 
   if (!sessions || sessions.length === 0) {
-    return <p>No sessions found.</p>;
+    return (
+      <p>
+        No sessions found. The group admin can create one in the group settings.
+        Click on the gear icon to open the group settings.
+      </p>
+    );
   }
 
   const options = sessions.map((session) => {
@@ -35,26 +40,23 @@ function SessionSelection({ selectedGroup, selectedSession }) {
   });
 
   return (
-    <>
-      <label htmlFor="select-session">Please select a session:</label>
-      <select
-        id="select-session"
-        onChange={(event) => {
-          const sessionId = event.target.value;
-          if (sessionId) {
-            navigate(`/group/${selectedGroup}/session/${sessionId}/standings`);
-          } else {
-            navigate(`/group/${selectedGroup}`);
-          }
-        }}
-        value={selectedSession ? selectedSession : ""}
-      >
-        <option value="" key="session-null">
-          --Session--
-        </option>
-        {options}
-      </select>
-    </>
+    <select
+      id={id}
+      onChange={(event) => {
+        const sessionId = event.target.value;
+        if (sessionId) {
+          navigate(`/group/${selectedGroup}/session/${sessionId}/standings`);
+        } else {
+          navigate(`/group/${selectedGroup}`);
+        }
+      }}
+      value={selectedSession ? selectedSession : ""}
+    >
+      <option value="" key="session-null">
+        --Session--
+      </option>
+      {options}
+    </select>
   );
 }
 

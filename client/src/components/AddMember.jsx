@@ -2,14 +2,20 @@ import Button from "./Button";
 import { useState } from "react";
 import { useApi } from "../api/client";
 import { useToast } from "../context/ToastContext";
+import Form from "./Form";
+import FieldGroup from "./FieldGroup";
 
 function AddMember({ groupId }) {
   const [member, setMember] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { apiFetch } = useApi();
   const { toast } = useToast();
-  async function handleSubmit(username) {
+
+  async function handleSubmit(event) {
     try {
-      const body = { invited: username, groupId };
+      event.preventDefault();
+      setIsSubmitting(true);
+      const body = { invited: member, groupId };
       await apiFetch(`/invitations`, {
         method: "POST",
         body: JSON.stringify(body),
@@ -18,30 +24,35 @@ function AddMember({ groupId }) {
       setMember("");
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   }
+
   return (
-    <div className="single-input">
-      <label htmlFor="addMember">Invite member to group: </label>
-      <input
-        type="text"
+    <Form onSubmit={handleSubmit}>
+      <FieldGroup
         id="addMember"
-        onChange={(event) => {
-          setMember(event.target.value);
-        }}
-        value={member}
-        min={4}
-        max={30}
-        placeholder="username"
-      ></input>
-      <Button
-        onClick={() => {
-          handleSubmit(member);
-        }}
+        title="Add Member"
+        description="Invite a user to the group."
       >
-        Invite
+        <input
+          type="text"
+          id="addMember"
+          onChange={(event) => {
+            setMember(event.target.value);
+          }}
+          value={member}
+          min={4}
+          max={30}
+          placeholder="Enter username"
+        ></input>
+      </FieldGroup>
+
+      <Button disabled={isSubmitting} type="submit">
+        {isSubmitting ? "Inviting..." : "Invite"}
       </Button>
-    </div>
+    </Form>
   );
 }
 

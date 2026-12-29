@@ -3,6 +3,7 @@ import RemoveMember from "../components/RemoveMember";
 import AddSession from "../components/AddSession";
 import RemoveSession from "../components/RemoveSession";
 import Button from "../components/Button";
+import ActionCard from "../components/ActionCard";
 import { useApi } from "../api/client";
 import { useParams } from "react-router";
 import { useAuth } from "../context/AuthContext";
@@ -57,6 +58,17 @@ function GroupSettings() {
     return <p>User role not found.</p>;
   }
 
+  const leaveGroup = (
+    <ActionCard
+      title="Leave Group"
+      description="Leaving the group will also delete your standings and bets for this groups sessions."
+    >
+      <Button onClick={handleLeave} variant="danger">
+        Leave
+      </Button>
+    </ActionCard>
+  );
+
   if (role.name === "admin") {
     return (
       <>
@@ -67,12 +79,17 @@ function GroupSettings() {
         <AddSession groupId={Number(groupId)}></AddSession>
         <RemoveSession groupId={Number(groupId)}></RemoveSession>
         <h2>General</h2>
-        <Button onClick={handleLeave} variant="danger">
-          Leave Group
-        </Button>
-        <Button onClick={handleDelete} variant="danger">
-          Delete Group
-        </Button>
+
+        {leaveGroup}
+
+        <ActionCard
+          title="Delete Group"
+          description="Deleting the group will also delete all the related standings and bets."
+        >
+          <Button onClick={handleDelete} variant="danger">
+            Delete
+          </Button>
+        </ActionCard>
       </>
     );
   }
@@ -80,9 +97,7 @@ function GroupSettings() {
   return (
     <>
       <h2>General</h2>
-      <Button onClick={handleLeave} variant="danger">
-        Leave Group
-      </Button>
+      {leaveGroup}
     </>
   );
 }

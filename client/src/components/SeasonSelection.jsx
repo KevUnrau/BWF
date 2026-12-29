@@ -2,6 +2,7 @@ import { useFetchData } from "../hooks/useFetchData";
 import LoadingState from "./LoadingState";
 
 function SeasonSelection({
+  id,
   selectedCompetition,
   selectedSeason,
   changeHandler,
@@ -39,19 +40,16 @@ function SeasonSelection({
   });
 
   return (
-    <>
-      <label htmlFor="season">Season:</label>
-      <select
-        value={selectedSeason}
-        id="season"
-        onChange={(event) => {
-          changeHandler(event.target.value);
-        }}
-      >
-        <option value={""}>--Season--</option>
-        {seasonOptions}
-      </select>
-    </>
+    <select
+      value={selectedSeason}
+      id={id}
+      onChange={(event) => {
+        changeHandler(event.target.value);
+      }}
+    >
+      <option value={""}>--Season--</option>
+      {seasonOptions}
+    </select>
   );
 }
 

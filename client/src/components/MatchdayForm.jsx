@@ -1,5 +1,6 @@
 import MatchInput from "./MatchInput";
 import Button from "./Button";
+import Form from "./Form";
 import { useState, useEffect, Fragment } from "react";
 import LoadingState from "./LoadingState";
 
@@ -103,8 +104,8 @@ function MatchdayForm({
   });
 
   return (
-    <form
-      className="flex flex-col items-center"
+    <Form
+      variant={"matchday"}
       onSubmit={(event) => {
         submitHandler(event, matchResults);
       }}
@@ -113,7 +114,7 @@ function MatchdayForm({
       <Button disabled={isSubmitting} type="submit">
         {isSubmitting ? "Submitting..." : "Submit"}
       </Button>
-    </form>
+    </Form>
   );
 }
 

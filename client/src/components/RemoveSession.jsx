@@ -2,13 +2,20 @@ import Button from "./Button";
 import { useState } from "react";
 import { useApi } from "../api/client";
 import { useToast } from "../context/ToastContext";
+import Form from "./Form";
+import FieldGroup from "./FieldGroup";
 
 function RemoveSession({ groupId }) {
   const [session, setSession] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const { apiFetch } = useApi();
   const { toast } = useToast();
-  async function handleSubmit(session) {
+
+  async function handleSubmit(event) {
     try {
+      event.preventDefault();
+      setIsSubmitting(true);
       await apiFetch(`/sessions?groupId=${groupId}&session=${session}`, {
         method: "DELETE",
       });
@@ -16,31 +23,34 @@ function RemoveSession({ groupId }) {
       setSession("");
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   }
   return (
-    <div className="single-input">
-      <label htmlFor="removeSession">Delete session: </label>
-      <input
-        type="text"
+    <Form onSubmit={handleSubmit}>
+      <FieldGroup
         id="removeSession"
-        onChange={(event) => {
-          setSession(event.target.value);
-        }}
-        value={session}
-        min={2}
-        max={30}
-        placeholder="session name"
-      ></input>
-      <Button
-        variant="danger"
-        onClick={() => {
-          handleSubmit(session);
-        }}
+        title="Delete Session"
+        description="Delete a betting session from this group. This also deletes all related bets and standings for this betting session."
       >
-        Delete
+        <input
+          type="text"
+          id="removeSession"
+          onChange={(event) => {
+            setSession(event.target.value);
+          }}
+          value={session}
+          min={2}
+          max={30}
+          placeholder="Enter session name"
+        ></input>
+      </FieldGroup>
+
+      <Button disabled={isSubmitting} type="submit" variant="danger">
+        {isSubmitting ? "Deleting..." : "Delete"}
       </Button>
-    </div>
+    </Form>
   );
 }
 

@@ -20,7 +20,7 @@ function GroupMatches() {
   return (
     <>
       <section id="bet-form">
-        <h2>Bet</h2>
+        <h3>Bet</h3>
         <div>
           <BetMatchdaySelection
             session={sessionId}
@@ -39,7 +39,7 @@ function GroupMatches() {
       </section>
 
       <section id="previous-bet">
-        <h2>Prediction results</h2>
+        <h3>Prediction results</h3>
         <div>
           <BetMatchdaySelection
             session={sessionId}

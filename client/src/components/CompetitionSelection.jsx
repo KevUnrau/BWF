@@ -1,7 +1,7 @@
 import { useFetchData } from "../hooks/useFetchData";
 import LoadingState from "./LoadingState";
 
-function CompetitionSelection({ changeHandler, selectedCompetition }) {
+function CompetitionSelection({ id, changeHandler, selectedCompetition }) {
   const { data: competitions, error, loading } = useFetchData("/competitions");
 
   if (loading) {
@@ -25,19 +25,16 @@ function CompetitionSelection({ changeHandler, selectedCompetition }) {
   });
 
   return (
-    <>
-      <label htmlFor="competition">Competition:</label>
-      <select
-        value={selectedCompetition}
-        id="competition"
-        onChange={(event) => {
-          changeHandler(event.target.value);
-        }}
-      >
-        <option value={""}>--Competition--</option>
-        {competitionOptions}
-      </select>
-    </>
+    <select
+      value={selectedCompetition}
+      id={id}
+      onChange={(event) => {
+        changeHandler(event.target.value);
+      }}
+    >
+      <option value={""}>--Competition--</option>
+      {competitionOptions}
+    </select>
   );
 }
 

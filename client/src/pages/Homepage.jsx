@@ -18,7 +18,7 @@ function Homepage() {
           ></img>
         </li>
       </ul>
-      <h3>Point System</h3>
+      <h3>Point System:</h3>
       <ul className="bullet-list">
         <li>
           3 points - Exact score predicted correctly (e.g. you tip 2–1 and the
