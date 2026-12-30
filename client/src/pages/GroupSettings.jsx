@@ -10,13 +10,15 @@ import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router";
 import { useFetchData } from "../hooks/useFetchData";
 import { useToast } from "../context/ToastContext";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import LoadingState from "../components/LoadingState";
 import Dialog from "../components/Dialog";
 
 function GroupSettings() {
   const { groupId } = useParams();
   const leaveDialogRef = useRef(null);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const deleteDialogRef = useRef(null);
   const { user } = useAuth();
   const { apiFetch } = useApi();
@@ -30,23 +32,29 @@ function GroupSettings() {
 
   async function handleDelete() {
     try {
+      setIsDeleting(true);
       await apiFetch(`/groups/${groupId}`, { method: "DELETE" });
       deleteDialogRef.current.close();
       navigate("/group");
     } catch (error) {
       deleteDialogRef.current.close();
       toast.error(error.message);
+    } finally {
+      setIsDeleting(false);
     }
   }
 
   async function handleLeave() {
     try {
+      setIsLeaving(true);
       await apiFetch(`/groups/${groupId}/leave`, { method: "DELETE" });
       leaveDialogRef.current.close();
       navigate("/group");
     } catch (error) {
       leaveDialogRef.current.close();
       toast.error(error.message);
+    } finally {
+      setIsLeaving(false);
     }
   }
 
@@ -77,8 +85,9 @@ function GroupSettings() {
             leaveDialogRef.current.showModal();
           }}
           variant="danger"
+          disabled={isLeaving}
         >
-          Leave
+          {isLeaving ? "Leaving..." : "Leave"}
         </Button>
       </ActionCard>
 
@@ -116,8 +125,9 @@ function GroupSettings() {
               deleteDialogRef.current.showModal();
             }}
             variant="danger"
+            disabled={isDeleting}
           >
-            Delete
+            {isDeleting ? "Deleting..." : "Delete"}
           </Button>
         </ActionCard>
 
