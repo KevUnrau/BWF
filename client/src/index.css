@@ -41,7 +41,7 @@ h2 {
 }
 
 h3 {
-  @apply text-xl font-bold mt-2;
+  @apply text-xl font-bold my-2;
 }
 
 .error {

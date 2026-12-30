@@ -1,7 +1,7 @@
 function FieldGroup({ id, title, description, children, variant = "default" }) {
   const variants = {
     default: "",
-    independent: "bg-surface rounded-md p-4 my-2",
+    independent: "bg-surface rounded-md py-4 px-2 my-2",
   };
   return (
     <div className={`flex flex-col gap-3 ${variants[variant]}`}>

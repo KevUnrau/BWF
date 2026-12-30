@@ -10,10 +10,14 @@ import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router";
 import { useFetchData } from "../hooks/useFetchData";
 import { useToast } from "../context/ToastContext";
+import { useRef } from "react";
 import LoadingState from "../components/LoadingState";
+import Dialog from "../components/Dialog";
 
 function GroupSettings() {
   const { groupId } = useParams();
+  const leaveDialogRef = useRef(null);
+  const deleteDialogRef = useRef(null);
   const { user } = useAuth();
   const { apiFetch } = useApi();
   const { toast } = useToast();
@@ -27,8 +31,10 @@ function GroupSettings() {
   async function handleDelete() {
     try {
       await apiFetch(`/groups/${groupId}`, { method: "DELETE" });
+      deleteDialogRef.current.close();
       navigate("/group");
     } catch (error) {
+      deleteDialogRef.current.close();
       toast.error(error.message);
     }
   }
@@ -36,8 +42,10 @@ function GroupSettings() {
   async function handleLeave() {
     try {
       await apiFetch(`/groups/${groupId}/leave`, { method: "DELETE" });
+      leaveDialogRef.current.close();
       navigate("/group");
     } catch (error) {
+      leaveDialogRef.current.close();
       toast.error(error.message);
     }
   }
@@ -59,14 +67,31 @@ function GroupSettings() {
   }
 
   const leaveGroup = (
-    <ActionCard
-      title="Leave Group"
-      description="Leaving the group will also delete your standings and bets for this groups sessions."
-    >
-      <Button onClick={handleLeave} variant="danger">
-        Leave
-      </Button>
-    </ActionCard>
+    <>
+      <ActionCard
+        title="Leave Group"
+        description="Leaving the group will also delete your standings and bets for this groups sessions."
+      >
+        <Button
+          onClick={() => {
+            leaveDialogRef.current.showModal();
+          }}
+          variant="danger"
+        >
+          Leave
+        </Button>
+      </ActionCard>
+
+      <Dialog
+        ref={leaveDialogRef}
+        title="Leave Group"
+        description="Do you really want to leave the group?"
+        onCancel={() => {
+          leaveDialogRef.current.close();
+        }}
+        onContinue={handleLeave}
+      ></Dialog>
+    </>
   );
 
   if (role.name === "admin") {
@@ -86,10 +111,25 @@ function GroupSettings() {
           title="Delete Group"
           description="Deleting the group will also delete all the related standings and bets."
         >
-          <Button onClick={handleDelete} variant="danger">
+          <Button
+            onClick={() => {
+              deleteDialogRef.current.showModal();
+            }}
+            variant="danger"
+          >
             Delete
           </Button>
         </ActionCard>
+
+        <Dialog
+          ref={deleteDialogRef}
+          title="Delete Group"
+          description="Do you really want to delete the group?"
+          onCancel={() => {
+            deleteDialogRef.current.close();
+          }}
+          onContinue={handleDelete}
+        ></Dialog>
       </>
     );
   }

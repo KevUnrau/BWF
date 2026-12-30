@@ -8,12 +8,12 @@ function Form({ title, description, children, onSubmit, variant = "default" }) {
     <form
       noValidate
       onSubmit={onSubmit}
-      className={`flex flex-col gap-2 bg-surface rounded-md p-4 my-2 ${variants[variant]}`}
+      className={`flex flex-col gap-2 bg-surface rounded-md py-4 px-2 my-2 ${variants[variant]}`}
     >
       {(title || description) && (
         <div>
           <div className="text-xl font-bold">{title}</div>
-          {description && <p>{description}</p>}
+          {description && <p className="font-semibold">{description}</p>}
         </div>
       )}
 
